@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>Rover Run | Halden Microsystems</title>
+  <title>Halden Microsystems’s Rover Run</title>
   <link rel="stylesheet" href="workshop.css">
   <script src="simulation.js" defer></script>
   <script src="factory.js" defer></script>
@@ -14,11 +14,11 @@
 <main id="game" data-view="title" data-opening>
   <section id="course" aria-label="Factory test track">
     <canvas id="track" aria-label="Autonomous rover on the factory test track"></canvas>
-    <section id="title-screen" aria-label="Rover Run">
+    <section id="title-screen" aria-label="Halden Microsystems’s Rover Run">
       <div id="title-copy">
-        <div id="studio" class="brand"><canvas aria-hidden="true"></canvas><strong>Halden</strong> Microsystems</div>
+        <div id="studio" class="brand"><canvas aria-hidden="true"></canvas><strong>Halden</strong> Microsystems’s</div>
         <canvas id="wordmark" role="img" aria-label="Rover Run"></canvas>
-        <p>Collect tokens. Upgrade. Reach 150 m.</p>
+        <p>Build a rover. Reach 150 m on one charge.</p>
       </div>
       <div id="title-actions">
         <button class="primary" id="start"><i></i><span id="start-label">Start run</span></button>
@@ -27,8 +27,8 @@
       </div>
     </section>
     <header>
-      <h1>Rover Run</h1>
-      <div class="brand"><canvas aria-hidden="true"></canvas><strong>Halden</strong> Microsystems</div>
+      <div class="brand"><canvas aria-hidden="true"></canvas><strong>Halden</strong> Microsystems’s</div>
+      <h1 aria-label="Halden Microsystems’s Rover Run">Rover Run</h1>
     </header>
     <div id="callout" aria-hidden="true" hidden>Empty socket</div>
     <div id="progress" role="progressbar" aria-label="Course completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
@@ -41,7 +41,6 @@
     </div>
     <div id="hud" hidden>
       <span id="distance"></span>
-      <span class="token-count"><canvas class="coin" aria-hidden="true"></canvas><span id="bank"></span></span>
       <span id="charge"></span>
       <span id="powerBar" class="bars"></span>
     </div>
@@ -73,9 +72,9 @@
       <p id="feedback" role="status"></p>
       <div id="choices" role="group" aria-labelledby="part-title"></div>
       <div class="bottom">
-        <div class="wallet" aria-live="polite">
-          <canvas class="coin" aria-hidden="true"></canvas>
-          <span id="wallet-balance"></span>
+        <div class="build-budget" aria-live="polite">
+          <div>Build cost <strong id="budget-value"></strong></div>
+          <div id="budget-bar" class="bars" aria-hidden="true"></div>
         </div>
         <button id="run" class="primary" aria-label="Run rover"><i></i> Run</button>
       </div>
@@ -109,13 +108,13 @@
       <canvas id="pip-intro" width="52" height="48" aria-hidden="true"></canvas>
       <div><span>Pip / Workshop mechanic</span><h2 id="collision-title">No chip installed</h2></div>
     </div>
-    <p id="collision-text">Ouch! Your rover needs a chip to recognize the door. You’ve got 3 tokens, just enough for Eco.</p>
+    <p id="collision-text">Ouch! Your rover needs a processor to spot the door. Pick a chip and test your design.</p>
     <button id="choose-chip" class="primary" autofocus><i></i>Open workshop</button>
     <button id="skip-intro">Skip tour</button>
   </dialog>
   <dialog id="reset-game" aria-labelledby="reset-title">
     <h2 id="reset-title">Start over?</h2>
-    <p>This clears your tokens, parts and records on this device. You’ll start with 3 tokens.</p>
+    <p>This resets your rover and clears your records on this device.</p>
     <form method="dialog">
       <button value="cancel" autofocus>Keep progress</button>
       <button value="reset">Start over</button>

@@ -1,43 +1,49 @@
 "use strict";
-const { chips, batteries, tires, boosters, floats, step, cost, price, createRun, update } = RoverSim;
+const { chips, batteries, tires, boosters, floats, step, cost, budget, buildCostWith, createRun, update } = RoverSim;
 const get = id => document.getElementById(id);
 const canvas = get("track");
 const game = get("game");
-const saveKey="rover-run.progress.v1";
+const saveKey="rover-run.progress.v2";
+const previousKey="rover-run.progress.v1";
 function loadProgress() {
   try {
-    const data=JSON.parse(localStorage.getItem(saveKey));
-    const garage=data?.garage;
-    if(!garage || !Number.isSafeInteger(garage.tokens) || garage.tokens<0) return null;
-    const validBuild=b=>b && b.chip!=="empty" && Object.entries(RoverSim.slots).every(([field,options])=>
-      Object.hasOwn(options,b[field]) && Object.hasOwn(options,garage.unlocked[field]) &&
-      options[b[field]].cost<=options[garage.unlocked[field]].cost);
-    if(!validBuild(garage.build)) return null;
-    const validRun=r=>r && validBuild(r.build) && Number.isFinite(r.distance) &&
-      Number.isFinite(r.charge) && Number.isSafeInteger(r.tick) && Number.isSafeInteger(r.tokens);
-    if(data.best && !validRun(data.best)) return null;
-    if(data.best?.distance===RoverSim.course.finish &&
-       !["fastest","cheapest","reserve"].every(key=>validRun(data.records?.[key]))) return null;
-    return data;
+    const data=JSON.parse(localStorage.getItem(saveKey)??localStorage.getItem(previousKey));
+    if(!data) return null;
+    // Import previous designs and records that qualify under the new limit.
+    const validBuild=b=>b && b.chip!=="empty" && Object.entries(RoverSim.slots)
+      .every(([field,options])=>Object.hasOwn(options,b[field])) && cost(b)<=budget;
+    const runs=[data.best,...Object.values(data.records??{})].filter(r=>
+      r && validBuild(r.build) && Number.isFinite(r.distance) && r.distance>0 &&
+      r.distance<=RoverSim.course.finish && Number.isFinite(r.charge) && Number.isSafeInteger(r.tick))
+      .map(({build,distance,charge,tick})=>({build,distance,charge,tick}));
+    const wins=runs.filter(r=>r.distance===RoverSim.course.finish);
+    const records={};
+    for(const r of wins) {
+      if(!records.fastest || r.tick<records.fastest.tick) records.fastest=r;
+      if(!records.cheapest || cost(r.build)<cost(records.cheapest.build)) records.cheapest=r;
+      if(!records.reserve || batteryPercent(r)>batteryPercent(records.reserve)) records.reserve=r;
+    }
+    const best=records.fastest??runs.sort((a,b)=>b.distance-a.distance)[0];
+    const current=data.build??data.garage?.build;
+    const chosen=validBuild(current)?current:best?.build;
+    return chosen?{build:{...chosen},best,records}:null;
   } catch { return null; }
 }
 
 const savedGame=loadProgress();
-const garage=savedGame?.garage??RoverSim.newGarage();
-const build=garage.build;
+const build=savedGame?.build??{...RoverSim.starter};
 function saveProgress() {
   // Offline previews may block storage. In that case the current session still works.
-  try { localStorage.setItem(saveKey,JSON.stringify({garage,best,records})); } catch {}
+  try { localStorage.setItem(saveKey,JSON.stringify({build,best,records})); } catch {}
 }
 
-function tokens(amount) {
-  return amount+" token"+(amount===1?"":"s");
+function points(amount) {
+  return amount+(amount===1?" pt":" pts");
 }
-
 
 const parts = {
   chip: {
-    slot:"Chip", title:"On-device AI", prompt:"Pay only the difference to upgrade.",
+    slot:"Chip", title:"On-device AI", prompt:"Pick a chip to recognize obstacles.",
     data:chips,
     items:{
       empty:{name:"Empty socket",short:"Empty"},
@@ -79,7 +85,7 @@ const parts = {
     items:{
       none:{name:"No float",short:"None",plus:"Fastest with a jump",minus:"Sinks without one"},
       tube:{name:"Float ring",short:"Ring",plus:"Keeps rover afloat",minus:"Slower crossing"},
-      raft:{name:"Speed raft",short:"Raft",plus:"Full speed on water",minus:"Costs an extra token"}
+      raft:{name:"Speed raft",short:"Raft",plus:"Full speed on water",minus:"Costs one more point"}
     }
   }
 };
@@ -113,17 +119,17 @@ function drawPip(time) {
 function guideText() {
   const speedTip=playback===4?"You’re at top speed.":"Tap "+playback+"× to speed up.";
   const hints={
-    chip:"Each upgrade costs only the difference. You can switch back for free.",
+    chip:"Switch chips to balance speed, accuracy and power.",
     battery:"A bigger pack takes you farther. Keep the stock one until you need more power.",
-    tires:"Grip tires cost 1 token. Every part you unlock is yours to keep.",
+    tires:"Grip tires help on hills. Swap parts freely within your "+budget+"-point budget.",
     booster:"Rockets help stock tires climb and let you dodge falling crates.",
     float:"A float ring gets you across water. A raft gets you there faster."
   };
   const lessons=[
     null,
-    ["Scanner",build.chip==="empty"?"Tap Eco to spend 3 tokens. It scans for doors right on the rover.":"Eco saves power. Halden H2 Vision spots subtle details. Rapid reacts fastest."],
-    ["Upgrades",hints[activeSlot]],
-    ["Collect tokens","Hit Run to collect gold tokens. You keep them even if you crash. "+speedTip]
+    ["Scanner",build.chip==="empty"?"Pick any chip. It scans for doors right on the rover.":"Eco saves power. Halden H2 Vision spots subtle details. Rapid reacts fastest."],
+    ["Build budget",hints[activeSlot]],
+    ["Test run","Hit Run to test your design. Swap parts after each attempt. "+speedTip]
   ];
   const [title,body]=lessons[lesson];
   get("lesson").textContent=title;
@@ -170,9 +176,9 @@ function icon(field,key,tab=false) {
   return image;
 }
 
-function meter(node,amount) {
+function meter(node,amount,segments=powerSegments) {
   if(!node.childElementCount) {
-    for(let i=0;i<powerSegments;i++) node.append(element("span"));
+    for(let i=0;i<segments;i++) node.append(element("span"));
   }
   Array.from(node.children).forEach((segment,i)=>segment.classList.toggle("on",i<amount));
 }
@@ -189,13 +195,9 @@ function describe(field,key) {
 }
 
 function fit(key) {
-  const needed=price(garage,activeSlot,key);
-  if(!RoverSim.equip(garage,activeSlot,key)) {
-    if(build.chip==="empty") {
-      message("Fit Eco to unlock the scanner first.",true);
-    } else {
-      message("Collect "+(needed-garage.tokens)+" more token"+(needed-garage.tokens===1?"":"s")+" on the track.",true);
-    }
+  if(!RoverSim.equip(build,activeSlot,key)) {
+    const over=buildCostWith(build,activeSlot,key)-budget;
+    message(points(over)+" over budget. Swap out a pricier part.",true);
     return;
   }
   saveProgress();
@@ -205,17 +207,6 @@ function fit(key) {
   }
   updateWorkshop();
   if(activeSlot==="chip" && key==="core") message("Halden H2 Vision spots curtains in one scan.");
-  else if(needed>0) message(parts[activeSlot].items[key].name+" unlocked and fitted.");
-}
-
-// The cost row stays fixed even when a previous purchase discounts an upgrade.
-function tokenPrice(amount) {
-  const coin=element("canvas","coin");
-  coin.setAttribute("aria-hidden","true");
-  Factory.tokenIcon(coin);
-  const row=element("b","token-count");
-  row.append(coin,document.createTextNode(String(amount)));
-  return row;
 }
 
 const chipLabels=["Processor","Processing speed","Energy efficiency","Recognition accuracy","Cost","Specialty"];
@@ -240,33 +231,27 @@ function chipColumn(card,key,item) {
     if(index===0) cell.append(element("small","",describe("chip",key)));
     card.append(cell);
   });
-  card.append(tokenPrice(chips[key].cost),element("span","specialty",item.specialty),element("span","price"));
+  card.append(element("b","part-cost",points(chips[key].cost)),element("span","specialty",item.specialty),element("span","price"));
 }
 
 function priceTag(card) {
   const {field,key}=card.dataset;
-  const amount=price(garage,field,key);
+  const amount=RoverSim.slots[field][key].cost;
   const fitted=build[field]===key;
-  const missingChip=build.chip==="empty" && field!=="chip";
-  const locked=amount>garage.tokens || missingChip;
+  const excess=buildCostWith(build,field,key)-budget;
   const tag=card.querySelector(".price");
-  card.dataset.over=locked;
+  const action=fitted?"Fitted":excess>0?excess+" over":"Fit";
+  card.dataset.over=excess>0;
   card.setAttribute("aria-pressed",fitted);
-  card.setAttribute("aria-disabled",locked);
+  card.setAttribute("aria-disabled",excess>0);
   if(field==="chip") {
-    const shortfall=locked && build.chip!=="empty";
-    const action=fitted?"Fitted":!amount?"Fit":shortfall?"Need":locked?"Locked":"Buy";
-    tag.replaceChildren(action);
-    if(amount && build.chip!=="empty") tag.append(tokenPrice(shortfall?amount-garage.tokens:amount));
+    tag.textContent=action;
     const item=parts.chip.items[key];
     const ratings=chipRatings(key).map((value,i)=>chipLabels[i+1]+" "+value+" of 3");
     card.setAttribute("aria-label",[item.name,describe(field,key),...ratings,
-      "Cost "+tokens(chips[key].cost),"Specialty "+item.specialty,
-      shortfall?"Need "+tokens(amount-garage.tokens)+" more":action+(amount?" for "+tokens(amount):"")].join(", "));
-  } else if(amount===0) {
-    tag.replaceChildren(element("small","owned",fitted?"Fitted":"Owned"));
+      "Cost "+points(amount),"Specialty "+item.specialty,action].join(", "));
   } else {
-    tag.replaceChildren(tokenPrice(amount),element("small","",locked?"Locked":"Buy"));
+    tag.replaceChildren(element("b","part-cost",amount?points(amount):"Free"),element("small","",action));
   }
 }
 
@@ -316,11 +301,12 @@ function setupWorkshop() {
 
 function updateWorkshop() {
   const group=parts[activeSlot];
-  get("wallet-balance").textContent=tokens(garage.tokens);
+  const used=cost(build);
+  get("budget-value").textContent=used+" / "+points(budget);
+  meter(get("budget-bar"),used,budget);
   get("part-title").textContent=group.title;
-  const chipFitted=build.chip!=="empty";
   get("choices").dataset.field=activeSlot;
-  message(chipFitted?group.prompt:"Choose Eco to start scanning for 3 tokens.");
+  message(group.prompt);
   for(const tab of get("slots").children) {
     const field=tab.dataset.slot;
     const key=build[field];
@@ -333,7 +319,7 @@ function updateWorkshop() {
     if(!card.hidden) priceTag(card);
   }
   const callout=get("callout");
-  callout.hidden=view!=="workshop" || !!lesson || activeSlot!=="chip" || chipFitted;
+  callout.hidden=view!=="workshop" || !!lesson || activeSlot!=="chip" || build.chip!=="empty";
   needsPaint=true;
 }
 
@@ -379,7 +365,7 @@ function finishRun() {
   const cleared=run.result.code==="finish";
   const faster=cleared && records.fastest && run.tick<records.fastest.tick;
   const improved=!best || run.distance>best.distance || faster;
-  const entry={distance:run.distance,build:{...run.build},charge:run.charge,tick:run.tick,tokens:run.tokens};
+  const entry={distance:run.distance,build:{...run.build},charge:run.charge,tick:run.tick};
   if(improved) best=entry;
   if(cleared) {
     records.fastest=best;
@@ -411,17 +397,17 @@ function showBuild(entry,category) {
   get("records").hidden=!cleared;
   if(cleared) {
     get("fastest").textContent=(records.fastest.tick*step).toFixed(2)+" s";
-    get("cheapest").textContent=tokens(cost(records.cheapest.build));
+    get("cheapest").textContent=points(cost(records.cheapest.build));
     get("reserve").textContent=batteryPercent(records.reserve)+"%";
     for(const button of get("records").children) {
       button.setAttribute("aria-pressed",button.dataset.record===category);
     }
   }
-  get("run-stats").textContent=cost(saved)+"-token build  ·  "+batteryLeft+"% battery left";
-  showParts(saved,get("loadout"),entry.tokens);
+  get("run-stats").textContent=batteryLeft+"% battery left";
+  showParts(saved,get("loadout"));
 }
 
-function showParts(saved,container,earned) {
+function showParts(saved,container) {
   container.replaceChildren();
   for(const [field,group] of Object.entries(parts)) {
     const item=element("div");
@@ -429,22 +415,17 @@ function showParts(saved,container,earned) {
     item.append(icon(field,key),element("span","",group.items[key].name));
     container.append(item);
   }
-  const reward=element("div","earnings");
-  const coin=element("canvas","coin");
-  Factory.tokenIcon(coin);
-  const label=element("span");
-  if(earned===undefined) label.id="collected";
-  else label.textContent="+"+tokens(earned);
-  reward.append(coin,label);
-  container.append(reward);
+  const total=element("div","build-total");
+  total.append(element("span","","Build cost "+cost(saved)+" / "+budget));
+  container.append(total);
 }
 
 function launch() {
   if(build.chip==="empty") {
     if(lesson) setLesson(1);
     else { activeSlot="chip"; updateWorkshop(); }
-    message("Fit Eco before running.",true);
-    get("choices").querySelector('[data-key="lite"]').focus({preventScroll:true});
+    message("Fit a processor before running.",true);
+    get("choices").querySelector('.part[aria-disabled="false"]:not([hidden])')?.focus({preventScroll:true});
     return;
   }
   if(lesson) setLesson(0);
@@ -521,11 +502,8 @@ get("quick-build").onclick=()=>enterWorkshop();
 get("new-game").onclick=()=>get("reset-game").showModal();
 get("reset-game").onclose=()=>{
   if(get("reset-game").returnValue!=="reset") return;
-  try { localStorage.removeItem(saveKey); } catch {}
-  const fresh=RoverSim.newGarage();
-  garage.tokens=fresh.tokens;
-  garage.unlocked=fresh.unlocked;
-  Object.assign(build,fresh.build);
+  try { localStorage.removeItem(saveKey); localStorage.removeItem(previousKey); } catch {}
+  Object.assign(build,RoverSim.starter);
   best=null;
   for(const key of Object.keys(records)) delete records[key];
   firstRun();
@@ -594,12 +572,6 @@ function updateHud() {
   else if(run.gateOpen && run.build.chip!=="pro" && run.distance<RoverSim.course.gate+2) status="Braking";
   else if(run.scan && !run.scan.complete && run.build.chip!=="empty") status="Scanning";
   else if(run.distance>=RoverSim.course.crest && run.distance<RoverSim.course.crest+6) status="Checkpoint";
-  if(get("bank").textContent!==String(garage.tokens)) {
-    get("bank").textContent=garage.tokens;
-    get("bank").parentElement.setAttribute("aria-label",tokens(garage.tokens)+" available");
-  }
-  const collected=run.tokens+" / "+RoverSim.tokenMarks.length+" tokens";
-  if(get("collected").textContent!==collected) get("collected").textContent=collected;
   if(get("status").textContent!==status) get("status").textContent=status;
   if(get("distance").textContent!==distance) get("distance").textContent=distance;
   if(get("charge").textContent!==charge) {
@@ -621,21 +593,17 @@ function frame(now) {
     return;
   }
   if(view==="run" && !run.result && !document.hidden) {
-    const before=run.tokens;
     accumulator+=elapsed*playback;
     while(accumulator>=step && !run.result) {
       update(run);
       accumulator-=step;
     }
-    if(run.tokens>before) {
-      garage.tokens+=run.tokens-before;
-      saveProgress();
-    }
     updateHud();
     if(run.result) {
       run.effectStart=now;
       if (!opening && Factory.settleTime(run.result.code)) {
-        get("status").textContent=({grip:"Losing grip",sunk:"Splash!",crate:"Crushed!",late:"Clipped!"})[run.result.code]||"Crash!";
+        get("status").textContent=({grip:"Losing grip",sunk:"Splash!",crate:"Crushed!",late:"Clipped!",finish:"Course cleared!"})[run.result.code]||"Crash!";
+        if(run.result.code==="finish") get("speed").hidden=true;
         get("abort").textContent=get("return").textContent="Show results";
       }
     }
@@ -669,7 +637,6 @@ if(savedGame) {
   get("quick-build").hidden=true;
   get("new-game").hidden=false;
 }
-for(const canvas of document.querySelectorAll(".coin")) Factory.tokenIcon(canvas);
 setupWorkshop();
 updateSpeed();
 Factory.progressIcons(get("marker"),get("finish-marker"));

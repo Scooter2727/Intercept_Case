@@ -31,8 +31,7 @@
     curtainScan:65, curtain:71.5, rise:77, riseEnd:82.5,
     dropScan:89, drop:98, water:118, bank:137, finish:150
   };
-  // A fresh set of pickups spawns on every attempt, including retries.
-  const tokenMarks=[30,63,86,111,142];
+  const budget=12;
   const step=1/120;
   const cruise=6.4;
 
@@ -41,27 +40,15 @@
       +boosters[b.booster].cost+floats[b.float].cost;
   }
 
-  function newGarage() {
-    return {tokens:chips.lite.cost, unlocked:{...starter}, build:{...starter}};
+  // Only the parts currently fitted count toward the build limit.
+  function buildCostWith(build,field,key) {
+    return cost(build)-slots[field][build[field]].cost+slots[field][key].cost;
   }
 
-  // Each purchase includes cheaper tiers of the same component. Switching
-  // between unlocked parts never changes the price of the next upgrade.
-  function price(garage,field,key) {
-    const options=slots[field];
-    return Math.max(0,options[key].cost-options[garage.unlocked[field]].cost);
-  }
-
-  function equip(garage,field,key) {
-    if(garage.build.chip==="empty" && field!=="chip") return false;
+  function equip(build,field,key) {
     if(field==="chip" && key==="empty") return false;
-    const amount=price(garage,field,key);
-    if(amount>garage.tokens) return false;
-    if(amount>0) {
-      garage.tokens-=amount;
-      garage.unlocked[field]=key;
-    }
-    garage.build[field]=key;
+    if(buildCostWith(build,field,key)>budget) return false;
+    build[field]=key;
     return true;
   }
 
@@ -69,8 +56,7 @@
     return {
       build:{...build}, distance:0, charge:batteries[build.battery]?.charge??0,
       tick:0, result:null, scan:null, gateOpen:false, curtainRecognized:false,
-      jump:null, drop:null, boosting:false, floating:false,
-      tokens:0, pickupTick:null
+      jump:null, drop:null, boosting:false, floating:false
     };
   }
 
@@ -149,11 +135,6 @@
     else if(run.boosting) speed=assist?8:rocket.speed;
     if(run.floating) speed=floats[build.float].speed;
     run.distance+=speed*step;
-    // Distance crossings make pickup counts independent of frame rate and playback speed.
-    if(run.tokens<tokenMarks.length && run.distance>=tokenMarks[run.tokens]) {
-      run.tokens++;
-      run.pickupTick=run.tick;
-    }
     if(run.distance>=course.gate && !run.gateOpen) {
       run.distance=course.gate;
       end(run,"empty","No chip installed","Fit a processor so the rover can recognize the door.");
@@ -194,11 +175,11 @@
     }
     if(run.distance>=course.finish) {
       run.distance=course.finish;
-      end(run,"finish","Course cleared","Your rover reached the finish marker.");
+      end(run,"finish","Course cleared","Your rover crossed the finish line.");
     }
   }
 
-  const api={chips,batteries,tires,boosters,floats,slots,bare,starter,course,tokenMarks,step,cost,newGarage,price,equip,createRun,update};
+  const api={chips,batteries,tires,boosters,floats,slots,bare,starter,course,budget,step,cost,buildCostWith,equip,createRun,update};
   if(typeof module!=="undefined") module.exports=api;
   else root.RoverSim=api;
 })(globalThis);

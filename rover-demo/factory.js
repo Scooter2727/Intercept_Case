@@ -712,8 +712,8 @@ const Factory = (() => {
     ctx=prior;
   }
 
-  // The course and progress rail use the same 17 x 21 pixel pins.
-  const pinColors={checkpoint:"#68ffdc",best:"#d3abff",finish:"#ffca41"};
+  // Keep ordinary checkpoints distinct from the chequered goal.
+  const pinColors={checkpoint:"#68ffdc",best:"#d3abff"};
   function pin(x,y,kind) {
     const color=pinColors[kind];
     cut(x-8,y-8,17,16,4,ink);
@@ -723,10 +723,7 @@ const Factory = (() => {
       box(x-5+i,y+7+i,11-2*i,1,ink);
       if(i<4) box(x-3+i,y+6+i,7-2*i,1,color);
     }
-    if(kind==="finish") {
-      line(x-4,y-1,x-2,y+1,2,ink);
-      line(x-2,y+1,x+3,y-4,2,ink);
-    } else if(kind==="best") {
+    if(kind==="best") {
       box(x-1,y-4,3,8,ink);
       box(x-4,y-1,9,2,ink);
       box(x-2,y-2,5,4,ink);
@@ -752,7 +749,10 @@ const Factory = (() => {
       box(x-1,9,2,2,"#f9b631");
     }
     ctx=goal.getContext("2d");
-    pin(8,8,"finish");
+    cut(0,0,17,21,2,ink);
+    box(1,1,15,19,"#ffca41");
+    checks(2,2,4,5,3);
+    box(2,17,12,2,ink);
     ctx=previous;
   }
 
@@ -898,7 +898,7 @@ const Factory = (() => {
   const crashMs=800;
   const slipMs=1500;
   const isCrash=code=>code==="empty";
-  const settleTime=code=>({empty:crashMs,grip:slipMs,crate:950,late:950,sunk:1150})[code]??0;
+  const settleTime=code=>({empty:crashMs,grip:slipMs,crate:950,late:950,sunk:1150,finish:1200})[code]??0;
   const clamp=t=>Math.max(0,Math.min(1,t));
 
   function puff(x,y,r,opacity,soot) {
@@ -1071,78 +1071,88 @@ const Factory = (() => {
     }
   }
 
-  // The same minted bolt appears on the track, the price tags and the wallet.
-  function token(x,y,r,spin=1) {
-    ctx.save();
-    ctx.translate(snap(x),snap(y));
-    ctx.scale(r*spin/11,r/11);
-    disc(0,0,11,ink);
-    disc(0,0,10,"#b35312");
-    disc(0,-1,9,"#ffc124");
-    disc(0,-1,7,"#874019");
-    disc(0,0,6,"#ed8c12");
-    box(-4,-9,8,1,"#fffdbb");
-    box(-7,-7,3,2,"#fff6a4");
-    box(-9,-4,2,3,"#ffe980");
-    box(2,7,4,1,"#ffe18c");
-    for(let j=0;j<6;j++) {
-      box(1-snap(j*.7),-6+j,3,1,"#fffdab");
-      box(-snap(j*.7),j,3,1,"#fff477");
-    }
-    box(-3,-1,7,2,"#fffda6");
-    ctx.restore();
-  }
-
-  function tokenIcon(canvas) {
-    const previous=ctx;
-    canvas.width=canvas.height=23;
-    ctx=canvas.getContext("2d");
-    token(11,11,11);
-    ctx=previous;
-  }
-
-  function pickups(state,pos,ground,nose,scale) {
-    if(!state.build.battery) return;
-    const radius=Math.max(8,snap(16*scale));
-    for(let i=state.tokens;i<RoverSim.tokenMarks.length;i++) {
-      const mark=RoverSim.tokenMarks[i];
-      const x=pos(mark)+nose+2;
-      if(x>ctx.canvas.width+radius+10) break;
-      const phase=state.tick*.034+i;
-      const y=ground(mark)-42*scale+Math.sin(phase)*2;
-      glowToken(x,y,radius,phase);
+  // A single finish plane lines up the track stripe, banner and timing lights.
+  function checks(x,y,cols,rows,size) {
+    for(let row=0;row<rows;row++) for(let col=0;col<cols;col++) {
+      box(x+col*size,y+row*size,size,size,(row+col)%2?ink:"#fff9e8");
     }
   }
 
-  function glowToken(x,y,radius,phase) {
-    light(x,y,radius*2,"#ffb91266");
-    token(x,y,radius,.28+.72*Math.abs(Math.cos(phase)));
-    if(Math.sin(phase*3)>.45) {
-      box(x+radius-4,y-radius+1,7,1,"#fffad7");
-      box(x+radius-1,y-radius-2,1,7,"#fffad7");
+  // Pixel lettering stays sharp at every camera scale, including offline.
+  const finishLetters=[
+    [31,16,16,30,16,16,16], [31,4,4,4,4,4,31],
+    [17,25,25,21,19,19,17], [31,4,4,4,4,4,31],
+    [15,16,16,14,1,1,30], [17,17,17,31,17,17,17]
+  ];
+  function finishGate(x,available,cleared) {
+    const half=Math.max(54,Math.min(86,Math.floor(available*.43)));
+    if(x>available+half+12) return;
+    const top=64, foot=road-5;
+    const lamp=cleared?"#4affac":"#ffc04d";
+    const post=half-10;
+    for(const side of [-1,1]) {
+      const cx=x+side*post;
+      // Steel uprights with inset light strips, chequers and floor anchors.
+      cut(cx-9,top+14,18,foot-top-14,3,ink);
+      box(cx-7,top+17,14,foot-top-19,"#515d7c");
+      box(cx-7,top+17,2,foot-top-19,"#a6b6cf");
+      box(cx+5,top+17,2,foot-top-19,"#313852");
+      box(cx-5,top+18,10,foot-top-21,"#151830");
+      checks(cx-4,top+30,2,6,4);
+      for(let i=0;i<3;i++) {
+        box(cx-3,top+59+i*11,6,8,lamp);
+        box(cx-2,top+59+i*11,4,2,"#fffdec");
+        light(cx,top+62+i*11,10,lamp+"50");
+      }
+      cut(cx-11,foot-15,22,18,3,ink);
+      box(cx-8,foot-13,16,12,"#504e65");
+      box(cx-8,foot-13,16,2,"#8693aa");
+      box(cx-8,foot-9,16,5,"#171828");
+      for(const dx of [-6,2]) line(cx+dx-1,foot-6,cx+dx+2,foot-9,2,brass);
+      box(cx-11,foot,22,2,"#a6b6cf");
+      cut(cx-6,top-8,12,10,3,ink);
+      box(cx-4,top-6,8,5,lamp);
+      box(cx-3,top-6,5,2,"#fffde2");
+      light(cx,top-5,16,lamp+"60");
     }
+    cut(x-half,top,2*half,31,5,ink);
+    cut(x-half+2,top+2,2*half-4,26,4,"#596785");
+    box(x-half+6,top+2,2*half-12,2,"#a8b8d3");
+    cut(x-half+4,top+5,2*half-8,20,2,"#101124");
+    const cols=Math.floor((half-44)/4);
+    checks(x-half+5,top+7,cols,4,4);
+    checks(x+half-5-cols*4,top+7,cols,4,4);
+    box(x-35,top+26,70,2,lamp);
+    light(x,top+29,36,lamp+"37");
+    for(const [i,glyph] of finishLetters.entries()) {
+      glyph.forEach((row,j)=>{
+        for(let k=0;k<5;k++) if(row&(16>>k)) {
+          const px=x-35+i*12+k*2, py=top+7+j*2;
+          box(px,py+2,2,2,"#96441b");
+          box(px,py,2,2,j<2?"#fff7ca":j<5?"#ffdd60":"#ffae20");
+        }
+      });
+    }
+    box(x-15,wallHeight,30,artHeight-wallHeight,ink);
+    checks(x-12,wallHeight+1,6,6,4);
+    for(const edge of [-14,13]) box(x+edge,wallHeight,2,artHeight-wallHeight,lamp);
   }
 
-  function pickupBurst(state,pose,nose) {
-    if(state.pickupTick===null || state.result) return;
-    const t=(state.tick-state.pickupTick)*RoverSim.step/.95;
-    if(t>=1) return;
-    const x=snap(pose.x+nose),y=snap(pose.y-nose*.75-18-34*t);
-    ctx.save();
-    ctx.globalAlpha=clamp((1-t)*4);
-    for(let i=0;i<9;i++) {
-      const angle=tau*i/9;
-      const r=6+23*t;
-      box(x+Math.sin(angle)*r,y+Math.cos(angle)*r,2,2,i%2?"#fff49c":"#ffbc35");
+  function finishCelebration(x,available,age) {
+    if(age>=1200) return;
+    const colors=["#ffcc42","#5effe5","#fffadb","#ff795a","#ac92ff"];
+    const offset=Math.max(54,Math.min(86,Math.floor(available*.43)))-10;
+    // Launch from both beacons. Each piece follows a short ballistic arc.
+    for(let i=0;i<46;i++) {
+      const t=age/1000-(i%7)*.028;
+      if(t<0) continue;
+      const side=i%2?1:-1;
+      const px=x+side*(offset-(i*47%155-25)*t);
+      const py=59-(24+i*19%91)*t+250*t*t;
+      if(py>road || py<37) continue;
+      const thin=Math.sin(i+17*t)>0;
+      box(px,py,thin?1:3,thin?4:2,colors[i%colors.length]);
     }
-    // Pixel +1 rises from the scanner.
-    cut(x-10,y-7,21,14,3,ink);
-    box(x-7,y-1,7,2,"#ffda4a");
-    box(x-5,y-4,2,8,"#ffda4a");
-    box(x+3,y-4,2,8,"#ffda4a");
-    box(x+1,y-3,2,2,"#ffda4a");
-    box(x+1,y+2,6,2,"#ffda4a");
-    ctx.restore();
   }
 
   function drawRun(width,state,time,available) {
@@ -1159,11 +1169,17 @@ const Factory = (() => {
     const struck=code==="crate" || code==="late";
     const shift=(slip?.offset??0)*scale;
     const anchor=snap(available*(opening && available<160 ? .305 : .245));
-    const center=slip ? Math.max(anchor,snap(70*scale-shift)) : anchor;
+    const nose=snap(59*scale);
+    const cleared=code==="finish";
+    // Ease the camera toward the line on approach. Once the nose crosses,
+    // the chassis rolls to a stop without adding time or scoring distance.
+    const approach=clamp((at-(finish-11))/11);
+    const pan=approach*approach*(3-2*approach)*(available*.48-nose-anchor);
+    const center=slip ? Math.max(anchor,snap(70*scale-shift)) : snap(anchor+pan);
+    const coast=cleared?snap(nose*1.32*(1-Math.pow(1-clamp(age/820),2))):0;
     const pos=d=>snap(center+(d-at)*unit);
     const ground=d=>snap(road-elevation(d)*unit);
     const floorY=ground(at);
-    const nose=snap(59*scale);
     const scroll=snap(at*unit)-(center-anchor);
     drawWall(width,snap(scroll*.39),wallHeight);
     drawTrack(width,scroll,x=>ground(at+(x-center)/unit)-(road-wallHeight));
@@ -1189,16 +1205,17 @@ const Factory = (() => {
     }
     stripCurtain(curtainX,curtainTop,pitch,unit,center,scale,terrain,state,false);
     courseMarker(pos(crest),ground(crest),"checkpoint",7);
-    courseMarker(pos(finish)+nose,road,"finish",snap(70*scale)+8);
+    const finishX=pos(finish)+nose;
+    finishGate(finishX,available,cleared);
     if(state.previousBest && state.previousBest!==finish && Math.abs(at-state.previousBest)>5) {
       courseMarker(pos(state.previousBest),ground(state.previousBest),"best",18);
     }
     dropZone(pos(drop),state,scale,age);
-    const spin=at*1.42+(slip?.spin??0);
+    const spin=at*1.42+(slip?.spin??0)+coast/(16*scale);
     const braking=state.gateOpen && state.build.chip!=="pro" && at<gate+2;
     const impact=isCrash(code);
     const kick=impact ? Math.sin(Math.PI*clamp(age/340)) : 0;
-    const pose=wheelPose(center+shift,scale,terrain);
+    const pose=wheelPose(center+shift+coast,scale,terrain);
     // A spring launch follows a parabola between the two flat landing pads.
     if(state.jump) {
       const {start,end,height}=state.jump;
@@ -1261,8 +1278,6 @@ const Factory = (() => {
       box(curtainX-2,scanY-2,curtainWidth+4,5,"#6cffff68");
       box(curtainX-2,scanY,curtainWidth+4,1,"#f0ffff");
     }
-    pickups(state,pos,ground,nose,scale);
-    pickupBurst(state,pose,nose);
     if(struck) {
       dropZone(pos(drop),state,scale,age);
       explosion(pos(drop),road-59*scale,scale,age);
@@ -1275,6 +1290,7 @@ const Factory = (() => {
         box(center-(40+27*t)*scale,road-3-32*t*(1-t),3,2,"#d8ffff");
       }
     }
+    if(cleared) finishCelebration(finishX,available,age);
     if(impact) explosion(center+nose,floorY-24*scale,scale,age);
     if(braking || (age<810 && code==="curtain")) {
       for(let i=0;i<9;i++) {
@@ -1319,5 +1335,5 @@ const Factory = (() => {
     ctx.restore();
     ctx=previous;
   }
-  return {icon,brandIcon,tokenIcon,render,artHeight,progressIcons,settleTime,showcase};
+  return {icon,brandIcon,render,artHeight,progressIcons,settleTime,showcase};
 })();
