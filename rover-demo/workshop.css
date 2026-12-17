@@ -72,15 +72,21 @@ h1 {
   text-shadow: 0 .07em #d8651a, 0 .14em #070616, .07em .14em #070616;
 }
 .brand {
-  display: inline-block;
-  vertical-align: top;
-  font-size: .324em;
-  line-height: 1;
-  margin-top: .9em;
-  margin-left: .08em;
-  padding: .03em .4em .1em;
-  background: #09091ace;
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  gap: .26em;
+  text-transform: uppercase;
+  color: #d3e5fc;
+  font-size: .31em;
+  line-height: .95;
+  margin: 1em 0 0 .05em;
+  padding: .18em .46em .19em .22em;
+  background: #080b1ded;
+  letter-spacing: .04em;
 }
+.brand canvas { width: 1.45em; }
+.brand strong { color: #7cfcff; font-size: 1.36em; }
 #callout {
   position: absolute;
   top: 13%;
@@ -291,7 +297,7 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
   #course { height: var(--art-height); }
   .frame { margin: 0 0 8px; height: calc(100% - var(--art-height) - 8px); }
   header { font-size: min(8vw,4.5svh); left: 3%; }
-  .brand { font-size: .4em; }
+  .brand { font-size: .352em; }
   #callout { font-size: min(5.3vw,3.2svh); border-width: 2px; }
   #callout::after { height: calc(var(--art-height) * .18); }
   #speed { bottom: 1%; width: 44px; height: 44px; font-size: 26px; }
@@ -393,17 +399,16 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
 }
 #title-copy { width: min(43vw,74svh); }
 #studio {
-  display: flex;
-  align-items: center;
-  gap: .5em;
-  color: #a9fbff;
-  font-size: .79em;
-  text-transform: uppercase;
-  letter-spacing: .115em;
-  margin: 0 0 .8em .28em;
+  gap: .4em;
+  font-size: .99em;
+  letter-spacing: .11em;
+  margin: 0 0 .75em .28em;
+  padding: 0;
+  background: transparent;
   text-shadow: 0 2px var(--ink);
 }
-#studio-icon { width: 1.5em; }
+#studio canvas { width: 2.15em; }
+#studio strong { font-size: 1.65em; }
 #wordmark { width: 100%; }
 #title-copy p { margin: .55em 0 0 .4em; line-height: 1.05; text-shadow: .07em .08em var(--ink); }
 #title-actions { width: min(26vw,46svh); margin-left: .36em; }
@@ -429,7 +434,7 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
 @media (max-aspect-ratio: 1/1) {
   #title-screen { padding: 5svh 0 3.5svh; align-items: center; justify-content: space-between; text-align: center; font-size: min(5.2vw,3svh); }
   #title-copy { width: min(83vw,51svh); }
-  #studio { margin: 0 0 1.4svh; justify-content: center; }
+  #studio { margin: 0 auto 1.4svh; justify-content: center; }
   #title-copy p { margin: 1svh 0 0; }
   #title-actions { width: min(65vw,41svh); margin: 0; }
   #start { height: 8svh; }
@@ -542,6 +547,84 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
   #pip-intro { width: 3em; }
   #collision .stripes { margin-bottom: .55em; }
   #collision-text { margin: .5em 0 .75em; }
+}
+
+/* A single row of selectable columns keeps the chip trade-offs side by side. */
+.chip-labels { display: none; }
+#choices[data-field=chip] {
+  grid-template-columns: 25fr 22fr 29fr 23fr;
+  min-height: 0;
+  gap: 1.05cqw;
+  --comparison-rows: 28fr 16fr 12fr 12fr 10fr 12fr 10fr;
+}
+#choices[data-field=chip] + .bottom { flex-shrink: 0; }
+#choices[data-field=chip] .chip-labels, .part[data-field=chip] {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: var(--comparison-rows);
+  gap: 0;
+  padding: 0;
+  align-items: stretch;
+  line-height: .96;
+  text-align: center;
+}
+.chip-labels {
+  border-block: var(--edge-size) solid transparent;
+  color: #e2dfef;
+  font-size: min(1.02em,3.18cqh);
+  text-align: left;
+}
+.chip-labels > span, .part[data-field=chip] > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  border-bottom: 1px solid #65678a73;
+}
+.chip-labels > span {
+  text-align: left;
+  justify-content: flex-start;
+  text-wrap: balance;
+}
+.chip-labels > span:first-child { align-items: end; padding-bottom: .5em; }
+.part[data-field=chip] { background: #292940; }
+.part[data-key=core] {
+  background: #182f47;
+  box-shadow: inset 0 2px #346582, inset 0 -2px #142338;
+  border-color: #30728a;
+}
+.part[data-field=chip][aria-pressed=true] {
+  border-color: var(--cyan);
+  background: #193850;
+  box-shadow: inset 0 2px #26758e;
+}
+.processor { flex-direction: column; gap: .12em; }
+.processor strong { font-size: 1.19em; }
+.processor .maker { font-size: .88em; text-transform: uppercase; letter-spacing: .12em; color: #60f7ff; }
+.processor canvas { width: min(13cqw,7.5cqh); height: min(13cqw,7.5cqh); }
+.part[data-key=core] .processor canvas { height: min(12cqw,6.7cqh); }
+.rating { flex-direction: column; gap: .22em; }
+.rating small { color: #dddff2; font-size: .87em; }
+.segments { display: flex; gap: .19em; }
+.segments span { width: .7em; height: .7em; background: #0b0c1e; box-shadow: 0 1px #525071; }
+.segments .filled { background: #60ee9d; box-shadow: inset 0 .1em #c2ffcf, inset 0 -.14em #1caa71, 0 1px #0d1a29; }
+.part[data-field=chip] > .token-count { color: var(--gold); font-size: 1.2em; }
+.part[data-field=chip] .coin { width: 1em; height: 1em; }
+.specialty { font-size: min(.99em,4.26cqw); text-wrap: balance; color: #fff2db; }
+.part[data-field=chip] .price { font-size: .98em; gap: .28em; background: #151628; border: none; }
+.part[data-field=chip] .price b { font-size: 1em; margin: 0; color: inherit; }
+.part[data-field=chip][data-over=false] .price { color: #171321; background: #ffc455; box-shadow: inset 0 2px #ffedaf, inset 0 -2px #ae6024; }
+.part[data-field=chip][aria-pressed=true] .price { color: #081423; background: var(--cyan); box-shadow: none; }
+@container (max-aspect-ratio: 2/3) {
+  .processor canvas, .part[data-key=core] .processor canvas { width: 14cqw; height: 14cqw; }
+}
+@container (min-aspect-ratio: 3/4) {
+  .processor canvas, .part[data-key=core] .processor canvas { width: 6.1cqh; height: 6.1cqh; }
+  .processor { gap: 0; }
+  .processor strong { font-size: 1.08em; }
+  .processor .maker { font-size: .8em; }
 }
 @media (max-aspect-ratio: 6/5), (max-width: 710px) and (min-height: 520px) {
   #course { --progress-top: max(20%,60px); --progress-font: clamp(16px,4.7vw,30px); }

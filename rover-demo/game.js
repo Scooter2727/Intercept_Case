@@ -37,13 +37,13 @@ function tokens(amount) {
 
 const parts = {
   chip: {
-    slot:"Chip", title:"Chip + scanner", prompt:"Upgrades cost only the difference.",
+    slot:"Chip", title:"On-device AI", prompt:"Pay only the difference to upgrade.",
     data:chips,
     items:{
       empty:{name:"Empty socket",short:"Empty"},
-      lite:{name:"Halden H1",short:"H1",plus:"Scanner at 6.4 m/s",minus:"Needs an early scan"},
-      core:{name:"Halden H2",short:"H2",plus:"7.8 m/s, sees curtain",minus:"Draws more than H1"},
-      pro:{name:"Halden H3",short:"H3",plus:"13 m/s, no braking",minus:"Highest power draw"}
+      lite:{name:"Eco",short:"Eco",specialty:"Battery life"},
+      core:{name:"Halden H2 Vision",short:"H2 Vision",specialty:"Classification"},
+      pro:{name:"Rapid",short:"Rapid",specialty:"Reaction time"}
     }
   },
   battery: {
@@ -51,7 +51,7 @@ const parts = {
     data:batteries,
     items:{
       standard:{name:"Standard",short:"Stock",plus:"Included with rover",minus:"Shortest range"},
-      extended:{name:"Plus pack",short:"Plus",plus:"Almost twice the range",minus:"Can run dry with H2"},
+      extended:{name:"Plus pack",short:"Plus",plus:"Almost twice the range",minus:"Can run dry with Vision"},
       max:{name:"Max pack",short:"Max",plus:"Longest range",minus:"Highest pack cost"}
     }
   },
@@ -70,7 +70,7 @@ const parts = {
     items:{
       none:{name:"No booster",short:"None",plus:"Saves power",minus:"Cannot dodge crates"},
       jet:{name:"Single rocket",short:"Single",plus:"Uses less power",minus:"Needs a fast chip"},
-      twin:{name:"Twin rockets",short:"Twin",plus:"Even H1 can dodge",minus:"Highest power burst"}
+      twin:{name:"Twin rockets",short:"Twin",plus:"Even Eco can dodge",minus:"Highest power burst"}
     }
   },
   float: {
@@ -121,7 +121,7 @@ function guideText() {
   };
   const lessons=[
     null,
-    ["Scanner",build.chip==="empty"?"Spend your 3 tokens on the H1. Its scanner can spot the door.":"Your chip controls the scanner. Faster chips react sooner but use more power."],
+    ["Scanner",build.chip==="empty"?"Tap Eco to spend 3 tokens. It scans for doors right on the rover.":"Eco saves power. Halden H2 Vision spots subtle details. Rapid reacts fastest."],
     ["Upgrades",hints[activeSlot]],
     ["Collect tokens","Hit Run to collect gold tokens. You keep them even if you crash. "+speedTip]
   ];
@@ -192,7 +192,7 @@ function fit(key) {
   const needed=price(garage,activeSlot,key);
   if(!RoverSim.equip(garage,activeSlot,key)) {
     if(build.chip==="empty") {
-      message("Unlock the H1 scanner first.",true);
+      message("Fit Eco to unlock the scanner first.",true);
     } else {
       message("Collect "+(needed-garage.tokens)+" more token"+(needed-garage.tokens===1?"":"s")+" on the track.",true);
     }
@@ -204,7 +204,43 @@ function fit(key) {
     return;
   }
   updateWorkshop();
-  if(needed>0) message(parts[activeSlot].items[key].name+" unlocked and fitted.");
+  if(activeSlot==="chip" && key==="core") message("Halden H2 Vision spots curtains in one scan.");
+  else if(needed>0) message(parts[activeSlot].items[key].name+" unlocked and fitted.");
+}
+
+// The cost row stays fixed even when a previous purchase discounts an upgrade.
+function tokenPrice(amount) {
+  const coin=element("canvas","coin");
+  coin.setAttribute("aria-hidden","true");
+  Factory.tokenIcon(coin);
+  const row=element("b","token-count");
+  row.append(coin,document.createTextNode(String(amount)));
+  return row;
+}
+
+const chipLabels=["Processor","Processing speed","Energy efficiency","Recognition accuracy","Cost","Specialty"];
+function chipRatings(key) {
+  const chip=chips[key];
+  const options=Object.values(chips).filter(c=>Number.isFinite(c.scan));
+  const rank=field=>options.filter(c=>c[field]>=chip[field]).length;
+  return [rank("scan"),rank("draw"),chip.accuracy];
+}
+
+function chipColumn(card,key,item) {
+  const heading=element("span","processor");
+  heading.append(icon("chip",key));
+  if(key==="core") heading.append(element("span","maker","Halden"));
+  heading.append(element("strong","",item.short));
+  card.append(heading);
+  chipRatings(key).forEach((value,index)=>{
+    const cell=element("span","rating");
+    const bars=element("span","segments");
+    for(let i=0;i<3;i++) bars.append(element("span",i<value?"filled":""));
+    cell.append(bars);
+    if(index===0) cell.append(element("small","",describe("chip",key)));
+    card.append(cell);
+  });
+  card.append(tokenPrice(chips[key].cost),element("span","specialty",item.specialty),element("span","price"));
 }
 
 function priceTag(card) {
@@ -217,19 +253,28 @@ function priceTag(card) {
   card.dataset.over=locked;
   card.setAttribute("aria-pressed",fitted);
   card.setAttribute("aria-disabled",locked);
-  if(amount===0) {
+  if(field==="chip") {
+    const shortfall=locked && build.chip!=="empty";
+    const action=fitted?"Fitted":!amount?"Fit":shortfall?"Need":locked?"Locked":"Buy";
+    tag.replaceChildren(action);
+    if(amount && build.chip!=="empty") tag.append(tokenPrice(shortfall?amount-garage.tokens:amount));
+    const item=parts.chip.items[key];
+    const ratings=chipRatings(key).map((value,i)=>chipLabels[i+1]+" "+value+" of 3");
+    card.setAttribute("aria-label",[item.name,describe(field,key),...ratings,
+      "Cost "+tokens(chips[key].cost),"Specialty "+item.specialty,
+      shortfall?"Need "+tokens(amount-garage.tokens)+" more":action+(amount?" for "+tokens(amount):"")].join(", "));
+  } else if(amount===0) {
     tag.replaceChildren(element("small","owned",fitted?"Fitted":"Owned"));
   } else {
-    const coin=element("canvas","coin");
-    coin.setAttribute("aria-hidden","true");
-    Factory.tokenIcon(coin);
-    const row=element("b","token-count");
-    row.append(coin,document.createTextNode(String(amount)));
-    tag.replaceChildren(row,element("small","",locked?"Locked":"Buy"));
+    tag.replaceChildren(tokenPrice(amount),element("small","",locked?"Locked":"Buy"));
   }
 }
 
 function setupWorkshop() {
+  const labels=element("div","chip-labels");
+  labels.setAttribute("aria-hidden","true");
+  for(const label of chipLabels) labels.append(element("span","",label));
+  get("choices").append(labels);
   for(const [field,group] of Object.entries(parts)) {
     const tab=element("button");
     tab.dataset.slot=field;
@@ -251,14 +296,17 @@ function setupWorkshop() {
       const card=element("button","part");
       card.dataset.field=field;
       card.dataset.key=key;
-      const lines=element("span","lines");
-      const heading=element("span");
-      const stat=describe(field,key);
-      heading.append(element("strong","",item.name));
-      if (stat) heading.append(element("span","stat",stat));
-      const tag=element("span","price");
-      lines.append(heading,element("span","trait","+ "+item.plus),element("span","trait","- "+item.minus));
-      card.append(icon(field,key),lines,tag);
+      if(field==="chip") chipColumn(card,key,item);
+      else {
+        const lines=element("span","lines");
+        const heading=element("span");
+        const stat=describe(field,key);
+        heading.append(element("strong","",item.name));
+        if (stat) heading.append(element("span","stat",stat));
+        const tag=element("span","price");
+        lines.append(heading,element("span","trait","+ "+item.plus),element("span","trait","- "+item.minus));
+        card.append(icon(field,key),lines,tag);
+      }
       card.onclick=()=>fit(key);
       get("choices").append(card);
     }
@@ -271,7 +319,8 @@ function updateWorkshop() {
   get("wallet-balance").textContent=tokens(garage.tokens);
   get("part-title").textContent=group.title;
   const chipFitted=build.chip!=="empty";
-  message(chipFitted?group.prompt:"Buy the H1 to unlock your scanner.");
+  get("choices").dataset.field=activeSlot;
+  message(chipFitted?group.prompt:"Choose Eco to start scanning for 3 tokens.");
   for(const tab of get("slots").children) {
     const field=tab.dataset.slot;
     const key=build[field];
@@ -279,7 +328,7 @@ function updateWorkshop() {
     tab.querySelector("small").textContent=parts[field].items[key].short;
     Factory.icon(tab.querySelector("canvas"),field,key,true);
   }
-  for(const card of get("choices").children) {
+  for(const card of get("choices").querySelectorAll(".part")) {
     card.hidden=card.dataset.field!==activeSlot;
     if(!card.hidden) priceTag(card);
   }
@@ -394,7 +443,7 @@ function launch() {
   if(build.chip==="empty") {
     if(lesson) setLesson(1);
     else { activeSlot="chip"; updateWorkshop(); }
-    message("Fit your H1 scanner before running.",true);
+    message("Fit Eco before running.",true);
     get("choices").querySelector('[data-key="lite"]').focus({preventScroll:true});
     return;
   }
@@ -533,7 +582,12 @@ function updateHud() {
   let status="Driving";
   if(run.jump?.rocket) status="Rocket jump!";
   else if(run.boosting) status="Boost!";
-  else if(run.scan?.target==="curtain") status=run.curtainRecognized?"Curtain clear!":"Scanning";
+  else if(run.scan?.target==="curtain") {
+    const count=run.scan.passes;
+    status=run.curtainRecognized
+      ?parts.chip.items[run.build.chip].short+" · "+count+(count===1?" scan":" scans")
+      :"Scanning";
+  }
   else if(run.drop && !run.drop.landed) status="Incoming!";
   else if(run.floating) status="Floating";
   else if(run.jump) status="Jump!";
@@ -619,7 +673,7 @@ for(const canvas of document.querySelectorAll(".coin")) Factory.tokenIcon(canvas
 setupWorkshop();
 updateSpeed();
 Factory.progressIcons(get("marker"),get("finish-marker"));
-Factory.icon(get("studio-icon"),"chip","empty");
+for(const badge of document.querySelectorAll(".brand canvas")) Factory.brandIcon(badge);
 Intro.avatar(get("help").querySelector("canvas"),0);
 Intro.logo(get("wordmark"));
 new ResizeObserver(sizeTrack).observe(canvas);

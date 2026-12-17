@@ -405,7 +405,31 @@ const Factory = (() => {
     }
   }
 
-  const chipNames={lite:"H1",core:"H2",pro:"H3"};
+  // Shared 16-pixel Halden mark for the title, HUD and H2 package.
+  function haldenMark(x,y) {
+    for(const dx of [0,11]) {
+      box(x+dx,y+2,5,12,"#0777be");
+      box(x+dx,y+1,5,11,"#34ebff");
+      box(x+dx,y,5,2,"#c7ffff");
+      box(x+dx,y+10,5,2,"#1cc6f8");
+    }
+    box(x+4,y+6,8,4,"#007aca");
+    box(x+4,y+5,8,3,"#34ebff");
+    box(x+6,y+4,4,5,"#e7ffff");
+    box(x+7,y+5,2,3,"#30e2f4");
+    box(x,y+12,3,2,"#20acdf");
+    box(x+13,y+12,3,2,"#20acdf");
+  }
+  function brandIcon(canvas) {
+    const prior=ctx;
+    canvas.width=20;
+    canvas.height=18;
+    ctx=canvas.getContext("2d");
+    cut(0,0,20,18,2,ink);
+    haldenMark(2,2);
+    ctx=prior;
+  }
+
   function chip(x,y,size,key) {
     const end=size-1;
     const edge=key==="empty"?"#1daec0":"#e7ac38";
@@ -427,27 +451,46 @@ const Factory = (() => {
       }
       return;
     }
-    const color={lite:"#dfe7ce",core:"#d2e4f3",pro:"#e4dafa"}[key];
-    box(x+2,y+2,size-4,size-4,"#827f98");
-    box(x+2,y+2,size-5,size-5,color);
-    box(x+2,y+2,size-5,1,"#fffcef");
-    box(x+3,y+3,1,1,"#20182b");
-    // Stamp both identifiers with a tiny pixel alphabet.
-    const letters = {
-      H:["101","101","111","101","101"], A:["010","101","111","101","101"],
-      L:["100","100","100","100","111"], D:["110","101","101","101","110"],
-      E:["111","100","110","100","111"], N:["101","111","111","111","101"],
-      1:["010","110","010","010","111"], 2:["111","001","111","100","111"],
-      3:["111","001","011","001","111"]
-    };
-    function stamp(text,top,zoom) {
-      const start=x+Math.floor((size-(text.length*4-1)*zoom)/2);
-      [...text].forEach((char,index)=>letters[char].forEach((row,r)=>{
-        for(let c=0;c<3;c++) if(row[c]==="1") box(start+(index*4+c)*zoom,y+top+r*zoom,zoom,zoom,"#171429");
-      }));
+    const [face,edgeLight,tint]={
+      lite:["#162f31","#b0f5b0","#89e483"],
+      core:["#0a1c3d","#68f9ff","#45f4ff"],
+      pro:["#291b46","#dfbfff","#d2a3ff"]
+    }[key];
+    box(x+1,y+1,size-2,size-2,edgeLight);
+    box(x+2,y+2,size-4,size-4,face);
+    const compact=size<24;
+    const left=x+Math.floor((size-16)/2);
+    const top=y+(compact?2:4);
+    if(key==="core") {
+      haldenMark(left,top);
+    } else if(key==="lite") {
+      // Leaf with a stepped vein.
+      for(let i=0;i<5;i++) {
+        box(left+6-i,top+2+i,9+i,2,tint);
+        box(left+2,top+6+i,13-i,2,tint);
+      }
+      for(let i=0;i<5;i++) box(left+1+i*2,top+11-i*2,3,2,face);
+      box(left+1,top+11,2,2,edgeLight);
+    } else {
+      for(let i=0;i<6;i++) {
+        box(left+6-i,top+1+i,7,1,tint);
+        box(left+7,top+7+i,7-i,1,tint);
+      }
+      box(left+1,top+6,13,2,edgeLight);
     }
-    if(size>=28) stamp("HALDEN",6,1);
-    stamp(chipNames[key],size>=28?14:Math.floor((size-10)/2),size<17?1:2);
+    if(compact) return;
+    const letters = {
+      H:["101","101","111","101","101"], 2:["111","001","111","100","111"],
+      E:["111","100","110","100","111"], C:["111","100","100","100","111"],
+      O:["111","101","101","101","111"], R:["110","101","110","101","101"],
+      A:["010","101","111","101","101"], P:["111","101","111","100","100"],
+      I:["111","010","010","010","111"], D:["110","101","101","101","110"]
+    };
+    const name={lite:"ECO",core:"H2",pro:"RAPID"}[key];
+    const start=x+Math.floor((size-(name.length*4-1))/2);
+    [...name].forEach((char,index)=>letters[char].forEach((row,r)=>{
+      for(let c=0;c<3;c++) if(row[c]==="1") box(start+index*4+c,y+size-8+r,1,1,"#fffef5");
+    }));
   }
 
   function socket(key,highlight,time) {
@@ -1276,5 +1319,5 @@ const Factory = (() => {
     ctx.restore();
     ctx=previous;
   }
-  return {icon,tokenIcon,render,artHeight,progressIcons,settleTime,showcase};
+  return {icon,brandIcon,tokenIcon,render,artHeight,progressIcons,settleTime,showcase};
 })();

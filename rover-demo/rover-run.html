@@ -79,15 +79,21 @@ h1 {
   text-shadow: 0 .07em #d8651a, 0 .14em #070616, .07em .14em #070616;
 }
 .brand {
-  display: inline-block;
-  vertical-align: top;
-  font-size: .324em;
-  line-height: 1;
-  margin-top: .9em;
-  margin-left: .08em;
-  padding: .03em .4em .1em;
-  background: #09091ace;
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  gap: .26em;
+  text-transform: uppercase;
+  color: #d3e5fc;
+  font-size: .31em;
+  line-height: .95;
+  margin: 1em 0 0 .05em;
+  padding: .18em .46em .19em .22em;
+  background: #080b1ded;
+  letter-spacing: .04em;
 }
+.brand canvas { width: 1.45em; }
+.brand strong { color: #7cfcff; font-size: 1.36em; }
 #callout {
   position: absolute;
   top: 13%;
@@ -298,7 +304,7 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
   #course { height: var(--art-height); }
   .frame { margin: 0 0 8px; height: calc(100% - var(--art-height) - 8px); }
   header { font-size: min(8vw,4.5svh); left: 3%; }
-  .brand { font-size: .4em; }
+  .brand { font-size: .352em; }
   #callout { font-size: min(5.3vw,3.2svh); border-width: 2px; }
   #callout::after { height: calc(var(--art-height) * .18); }
   #speed { bottom: 1%; width: 44px; height: 44px; font-size: 26px; }
@@ -400,17 +406,16 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
 }
 #title-copy { width: min(43vw,74svh); }
 #studio {
-  display: flex;
-  align-items: center;
-  gap: .5em;
-  color: #a9fbff;
-  font-size: .79em;
-  text-transform: uppercase;
-  letter-spacing: .115em;
-  margin: 0 0 .8em .28em;
+  gap: .4em;
+  font-size: .99em;
+  letter-spacing: .11em;
+  margin: 0 0 .75em .28em;
+  padding: 0;
+  background: transparent;
   text-shadow: 0 2px var(--ink);
 }
-#studio-icon { width: 1.5em; }
+#studio canvas { width: 2.15em; }
+#studio strong { font-size: 1.65em; }
 #wordmark { width: 100%; }
 #title-copy p { margin: .55em 0 0 .4em; line-height: 1.05; text-shadow: .07em .08em var(--ink); }
 #title-actions { width: min(26vw,46svh); margin-left: .36em; }
@@ -436,7 +441,7 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
 @media (max-aspect-ratio: 1/1) {
   #title-screen { padding: 5svh 0 3.5svh; align-items: center; justify-content: space-between; text-align: center; font-size: min(5.2vw,3svh); }
   #title-copy { width: min(83vw,51svh); }
-  #studio { margin: 0 0 1.4svh; justify-content: center; }
+  #studio { margin: 0 auto 1.4svh; justify-content: center; }
   #title-copy p { margin: 1svh 0 0; }
   #title-actions { width: min(65vw,41svh); margin: 0; }
   #start { height: 8svh; }
@@ -549,6 +554,84 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
   #pip-intro { width: 3em; }
   #collision .stripes { margin-bottom: .55em; }
   #collision-text { margin: .5em 0 .75em; }
+}
+
+/* A single row of selectable columns keeps the chip trade-offs side by side. */
+.chip-labels { display: none; }
+#choices[data-field=chip] {
+  grid-template-columns: 25fr 22fr 29fr 23fr;
+  min-height: 0;
+  gap: 1.05cqw;
+  --comparison-rows: 28fr 16fr 12fr 12fr 10fr 12fr 10fr;
+}
+#choices[data-field=chip] + .bottom { flex-shrink: 0; }
+#choices[data-field=chip] .chip-labels, .part[data-field=chip] {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: var(--comparison-rows);
+  gap: 0;
+  padding: 0;
+  align-items: stretch;
+  line-height: .96;
+  text-align: center;
+}
+.chip-labels {
+  border-block: var(--edge-size) solid transparent;
+  color: #e2dfef;
+  font-size: min(1.02em,3.18cqh);
+  text-align: left;
+}
+.chip-labels > span, .part[data-field=chip] > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  border-bottom: 1px solid #65678a73;
+}
+.chip-labels > span {
+  text-align: left;
+  justify-content: flex-start;
+  text-wrap: balance;
+}
+.chip-labels > span:first-child { align-items: end; padding-bottom: .5em; }
+.part[data-field=chip] { background: #292940; }
+.part[data-key=core] {
+  background: #182f47;
+  box-shadow: inset 0 2px #346582, inset 0 -2px #142338;
+  border-color: #30728a;
+}
+.part[data-field=chip][aria-pressed=true] {
+  border-color: var(--cyan);
+  background: #193850;
+  box-shadow: inset 0 2px #26758e;
+}
+.processor { flex-direction: column; gap: .12em; }
+.processor strong { font-size: 1.19em; }
+.processor .maker { font-size: .88em; text-transform: uppercase; letter-spacing: .12em; color: #60f7ff; }
+.processor canvas { width: min(13cqw,7.5cqh); height: min(13cqw,7.5cqh); }
+.part[data-key=core] .processor canvas { height: min(12cqw,6.7cqh); }
+.rating { flex-direction: column; gap: .22em; }
+.rating small { color: #dddff2; font-size: .87em; }
+.segments { display: flex; gap: .19em; }
+.segments span { width: .7em; height: .7em; background: #0b0c1e; box-shadow: 0 1px #525071; }
+.segments .filled { background: #60ee9d; box-shadow: inset 0 .1em #c2ffcf, inset 0 -.14em #1caa71, 0 1px #0d1a29; }
+.part[data-field=chip] > .token-count { color: var(--gold); font-size: 1.2em; }
+.part[data-field=chip] .coin { width: 1em; height: 1em; }
+.specialty { font-size: min(.99em,4.26cqw); text-wrap: balance; color: #fff2db; }
+.part[data-field=chip] .price { font-size: .98em; gap: .28em; background: #151628; border: none; }
+.part[data-field=chip] .price b { font-size: 1em; margin: 0; color: inherit; }
+.part[data-field=chip][data-over=false] .price { color: #171321; background: #ffc455; box-shadow: inset 0 2px #ffedaf, inset 0 -2px #ae6024; }
+.part[data-field=chip][aria-pressed=true] .price { color: #081423; background: var(--cyan); box-shadow: none; }
+@container (max-aspect-ratio: 2/3) {
+  .processor canvas, .part[data-key=core] .processor canvas { width: 14cqw; height: 14cqw; }
+}
+@container (min-aspect-ratio: 3/4) {
+  .processor canvas, .part[data-key=core] .processor canvas { width: 6.1cqh; height: 6.1cqh; }
+  .processor { gap: 0; }
+  .processor strong { font-size: 1.08em; }
+  .processor .maker { font-size: .8em; }
 }
 @media (max-aspect-ratio: 6/5), (max-width: 710px) and (min-height: 520px) {
   #course { --progress-top: max(20%,60px); --progress-font: clamp(16px,4.7vw,30px); }
@@ -773,7 +856,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <canvas id="track" aria-label="Autonomous rover on the factory test track"></canvas>
     <section id="title-screen" aria-label="Rover Run">
       <div id="title-copy">
-        <div id="studio"><canvas id="studio-icon" aria-hidden="true"></canvas>Halden Microsystems</div>
+        <div id="studio" class="brand"><canvas aria-hidden="true"></canvas><strong>Halden</strong> Microsystems</div>
         <canvas id="wordmark" role="img" aria-label="Rover Run"></canvas>
         <p>Collect tokens. Upgrade. Reach 150 m.</p>
       </div>
@@ -785,7 +868,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </section>
     <header>
       <h1>Rover Run</h1>
-      <span class="brand">Halden Microsystems</span>
+      <div class="brand"><canvas aria-hidden="true"></canvas><strong>Halden</strong> Microsystems</div>
     </header>
     <div id="callout" aria-hidden="true" hidden>Empty socket</div>
     <div id="progress" role="progressbar" aria-label="Course completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
@@ -866,7 +949,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <canvas id="pip-intro" width="52" height="48" aria-hidden="true"></canvas>
       <div><span>Pip / Workshop mechanic</span><h2 id="collision-title">No chip installed</h2></div>
     </div>
-    <p id="collision-text">Ouch! Your rover needs a scanner to spot the door. You’ve got 3 tokens, just enough for the H1 chip.</p>
+    <p id="collision-text">Ouch! Your rover needs a chip to recognize the door. You’ve got 3 tokens, just enough for Eco.</p>
     <button id="choose-chip" class="primary" autofocus><i></i>Open workshop</button>
     <button id="skip-intro">Skip tour</button>
   </dialog>
@@ -885,9 +968,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   // Detection and classification are features of the processor.
   const chips = {
     empty: { cost:0, scan:Infinity, draw:1.3 },
-    lite:  { cost:3, scan:.73, draw:1.8, speed:6.4 },
-    core:  { cost:5, scan:.48, draw:2.7, speed:7.8 },
-    pro:   { cost:6, scan:.25, draw:3.7, speed:13 }
+    lite:  { cost:3, scan:.73, draw:1.8, speed:6.4, accuracy:1 },
+    core:  { cost:5, scan:.48, draw:2.7, speed:7.8, accuracy:3 },
+    pro:   { cost:6, scan:.25, draw:3.7, speed:13, accuracy:2 }
   };
   const batteries = {
     standard: { cost:0, charge:33 },
@@ -973,9 +1056,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         run.drop={start:run.tick, impact:run.tick+Math.round((course.drop-course.dropScan)/cruise/step), landed:false};
       }
       if(target && run.build.chip!=="empty") {
-        // Comparing two passes distinguishes flexible strips from a solid wall.
-        const passes=target==="curtain"?2:1;
-        run.scan={target,start:run.tick,end:run.tick+Math.ceil(passes*chip.scan/step),complete:false};
+        // Three visual clues distinguish a curtain from a wall. The camera
+        // sees one extra clue from above, and each scan adds its accuracy tier.
+        const cluesNeeded=run.jump?2:3;
+        const passes=target==="curtain"?Math.ceil(cluesNeeded/chip.accuracy):1;
+        run.scan={target,passes,start:run.tick,end:run.tick+Math.ceil(passes*chip.scan/step),complete:false};
       }
     }
     const scan=run.scan;
@@ -1036,7 +1121,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     if(run.distance>=course.gate && !run.gateOpen) {
       run.distance=course.gate;
-      end(run,"empty","No chip installed","Fit an H-Series chip to detect the door and brake in time.");
+      end(run,"empty","No chip installed","Fit a processor so the rover can recognize the door.");
       return;
     }
     if(run.distance>=course.gate+2 && run.scan?.target==="gate") run.scan=null;
@@ -1047,7 +1132,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     if(run.distance>=course.curtain && !run.curtainRecognized) {
       run.distance=course.curtain;
-      end(run,"curtain","Stopped at the curtain","H1 mistook it for a wall. Fit H2 or H3, or use spring wheels for an earlier scan.");
+      end(run,"curtain","Stopped at the curtain","Eco mistook it for a wall. Halden H2 Vision needs one scan. Try a faster scan with Rapid or an earlier view with springs.");
       return;
     }
     if(run.distance>=course.curtain+8 && run.scan?.target==="curtain") run.scan=null;
@@ -1491,7 +1576,31 @@ const Factory = (() => {
     }
   }
 
-  const chipNames={lite:"H1",core:"H2",pro:"H3"};
+  // Shared 16-pixel Halden mark for the title, HUD and H2 package.
+  function haldenMark(x,y) {
+    for(const dx of [0,11]) {
+      box(x+dx,y+2,5,12,"#0777be");
+      box(x+dx,y+1,5,11,"#34ebff");
+      box(x+dx,y,5,2,"#c7ffff");
+      box(x+dx,y+10,5,2,"#1cc6f8");
+    }
+    box(x+4,y+6,8,4,"#007aca");
+    box(x+4,y+5,8,3,"#34ebff");
+    box(x+6,y+4,4,5,"#e7ffff");
+    box(x+7,y+5,2,3,"#30e2f4");
+    box(x,y+12,3,2,"#20acdf");
+    box(x+13,y+12,3,2,"#20acdf");
+  }
+  function brandIcon(canvas) {
+    const prior=ctx;
+    canvas.width=20;
+    canvas.height=18;
+    ctx=canvas.getContext("2d");
+    cut(0,0,20,18,2,ink);
+    haldenMark(2,2);
+    ctx=prior;
+  }
+
   function chip(x,y,size,key) {
     const end=size-1;
     const edge=key==="empty"?"#1daec0":"#e7ac38";
@@ -1513,27 +1622,46 @@ const Factory = (() => {
       }
       return;
     }
-    const color={lite:"#dfe7ce",core:"#d2e4f3",pro:"#e4dafa"}[key];
-    box(x+2,y+2,size-4,size-4,"#827f98");
-    box(x+2,y+2,size-5,size-5,color);
-    box(x+2,y+2,size-5,1,"#fffcef");
-    box(x+3,y+3,1,1,"#20182b");
-    // Stamp both identifiers with a tiny pixel alphabet.
-    const letters = {
-      H:["101","101","111","101","101"], A:["010","101","111","101","101"],
-      L:["100","100","100","100","111"], D:["110","101","101","101","110"],
-      E:["111","100","110","100","111"], N:["101","111","111","111","101"],
-      1:["010","110","010","010","111"], 2:["111","001","111","100","111"],
-      3:["111","001","011","001","111"]
-    };
-    function stamp(text,top,zoom) {
-      const start=x+Math.floor((size-(text.length*4-1)*zoom)/2);
-      [...text].forEach((char,index)=>letters[char].forEach((row,r)=>{
-        for(let c=0;c<3;c++) if(row[c]==="1") box(start+(index*4+c)*zoom,y+top+r*zoom,zoom,zoom,"#171429");
-      }));
+    const [face,edgeLight,tint]={
+      lite:["#162f31","#b0f5b0","#89e483"],
+      core:["#0a1c3d","#68f9ff","#45f4ff"],
+      pro:["#291b46","#dfbfff","#d2a3ff"]
+    }[key];
+    box(x+1,y+1,size-2,size-2,edgeLight);
+    box(x+2,y+2,size-4,size-4,face);
+    const compact=size<24;
+    const left=x+Math.floor((size-16)/2);
+    const top=y+(compact?2:4);
+    if(key==="core") {
+      haldenMark(left,top);
+    } else if(key==="lite") {
+      // Leaf with a stepped vein.
+      for(let i=0;i<5;i++) {
+        box(left+6-i,top+2+i,9+i,2,tint);
+        box(left+2,top+6+i,13-i,2,tint);
+      }
+      for(let i=0;i<5;i++) box(left+1+i*2,top+11-i*2,3,2,face);
+      box(left+1,top+11,2,2,edgeLight);
+    } else {
+      for(let i=0;i<6;i++) {
+        box(left+6-i,top+1+i,7,1,tint);
+        box(left+7,top+7+i,7-i,1,tint);
+      }
+      box(left+1,top+6,13,2,edgeLight);
     }
-    if(size>=28) stamp("HALDEN",6,1);
-    stamp(chipNames[key],size>=28?14:Math.floor((size-10)/2),size<17?1:2);
+    if(compact) return;
+    const letters = {
+      H:["101","101","111","101","101"], 2:["111","001","111","100","111"],
+      E:["111","100","110","100","111"], C:["111","100","100","100","111"],
+      O:["111","101","101","101","111"], R:["110","101","110","101","101"],
+      A:["010","101","111","101","101"], P:["111","101","111","100","100"],
+      I:["111","010","010","010","111"], D:["110","101","101","101","110"]
+    };
+    const name={lite:"ECO",core:"H2",pro:"RAPID"}[key];
+    const start=x+Math.floor((size-(name.length*4-1))/2);
+    [...name].forEach((char,index)=>letters[char].forEach((row,r)=>{
+      for(let c=0;c<3;c++) if(row[c]==="1") box(start+index*4+c,y+size-8+r,1,1,"#fffef5");
+    }));
   }
 
   function socket(key,highlight,time) {
@@ -2362,7 +2490,7 @@ const Factory = (() => {
     ctx.restore();
     ctx=previous;
   }
-  return {icon,tokenIcon,render,artHeight,progressIcons,settleTime,showcase};
+  return {icon,brandIcon,tokenIcon,render,artHeight,progressIcons,settleTime,showcase};
 })();
 </script>
 <script>
@@ -2641,13 +2769,13 @@ function tokens(amount) {
 
 const parts = {
   chip: {
-    slot:"Chip", title:"Chip + scanner", prompt:"Upgrades cost only the difference.",
+    slot:"Chip", title:"On-device AI", prompt:"Pay only the difference to upgrade.",
     data:chips,
     items:{
       empty:{name:"Empty socket",short:"Empty"},
-      lite:{name:"Halden H1",short:"H1",plus:"Scanner at 6.4 m/s",minus:"Needs an early scan"},
-      core:{name:"Halden H2",short:"H2",plus:"7.8 m/s, sees curtain",minus:"Draws more than H1"},
-      pro:{name:"Halden H3",short:"H3",plus:"13 m/s, no braking",minus:"Highest power draw"}
+      lite:{name:"Eco",short:"Eco",specialty:"Battery life"},
+      core:{name:"Halden H2 Vision",short:"H2 Vision",specialty:"Classification"},
+      pro:{name:"Rapid",short:"Rapid",specialty:"Reaction time"}
     }
   },
   battery: {
@@ -2655,7 +2783,7 @@ const parts = {
     data:batteries,
     items:{
       standard:{name:"Standard",short:"Stock",plus:"Included with rover",minus:"Shortest range"},
-      extended:{name:"Plus pack",short:"Plus",plus:"Almost twice the range",minus:"Can run dry with H2"},
+      extended:{name:"Plus pack",short:"Plus",plus:"Almost twice the range",minus:"Can run dry with Vision"},
       max:{name:"Max pack",short:"Max",plus:"Longest range",minus:"Highest pack cost"}
     }
   },
@@ -2674,7 +2802,7 @@ const parts = {
     items:{
       none:{name:"No booster",short:"None",plus:"Saves power",minus:"Cannot dodge crates"},
       jet:{name:"Single rocket",short:"Single",plus:"Uses less power",minus:"Needs a fast chip"},
-      twin:{name:"Twin rockets",short:"Twin",plus:"Even H1 can dodge",minus:"Highest power burst"}
+      twin:{name:"Twin rockets",short:"Twin",plus:"Even Eco can dodge",minus:"Highest power burst"}
     }
   },
   float: {
@@ -2725,7 +2853,7 @@ function guideText() {
   };
   const lessons=[
     null,
-    ["Scanner",build.chip==="empty"?"Spend your 3 tokens on the H1. Its scanner can spot the door.":"Your chip controls the scanner. Faster chips react sooner but use more power."],
+    ["Scanner",build.chip==="empty"?"Tap Eco to spend 3 tokens. It scans for doors right on the rover.":"Eco saves power. Halden H2 Vision spots subtle details. Rapid reacts fastest."],
     ["Upgrades",hints[activeSlot]],
     ["Collect tokens","Hit Run to collect gold tokens. You keep them even if you crash. "+speedTip]
   ];
@@ -2796,7 +2924,7 @@ function fit(key) {
   const needed=price(garage,activeSlot,key);
   if(!RoverSim.equip(garage,activeSlot,key)) {
     if(build.chip==="empty") {
-      message("Unlock the H1 scanner first.",true);
+      message("Fit Eco to unlock the scanner first.",true);
     } else {
       message("Collect "+(needed-garage.tokens)+" more token"+(needed-garage.tokens===1?"":"s")+" on the track.",true);
     }
@@ -2808,7 +2936,43 @@ function fit(key) {
     return;
   }
   updateWorkshop();
-  if(needed>0) message(parts[activeSlot].items[key].name+" unlocked and fitted.");
+  if(activeSlot==="chip" && key==="core") message("Halden H2 Vision spots curtains in one scan.");
+  else if(needed>0) message(parts[activeSlot].items[key].name+" unlocked and fitted.");
+}
+
+// The cost row stays fixed even when a previous purchase discounts an upgrade.
+function tokenPrice(amount) {
+  const coin=element("canvas","coin");
+  coin.setAttribute("aria-hidden","true");
+  Factory.tokenIcon(coin);
+  const row=element("b","token-count");
+  row.append(coin,document.createTextNode(String(amount)));
+  return row;
+}
+
+const chipLabels=["Processor","Processing speed","Energy efficiency","Recognition accuracy","Cost","Specialty"];
+function chipRatings(key) {
+  const chip=chips[key];
+  const options=Object.values(chips).filter(c=>Number.isFinite(c.scan));
+  const rank=field=>options.filter(c=>c[field]>=chip[field]).length;
+  return [rank("scan"),rank("draw"),chip.accuracy];
+}
+
+function chipColumn(card,key,item) {
+  const heading=element("span","processor");
+  heading.append(icon("chip",key));
+  if(key==="core") heading.append(element("span","maker","Halden"));
+  heading.append(element("strong","",item.short));
+  card.append(heading);
+  chipRatings(key).forEach((value,index)=>{
+    const cell=element("span","rating");
+    const bars=element("span","segments");
+    for(let i=0;i<3;i++) bars.append(element("span",i<value?"filled":""));
+    cell.append(bars);
+    if(index===0) cell.append(element("small","",describe("chip",key)));
+    card.append(cell);
+  });
+  card.append(tokenPrice(chips[key].cost),element("span","specialty",item.specialty),element("span","price"));
 }
 
 function priceTag(card) {
@@ -2821,19 +2985,28 @@ function priceTag(card) {
   card.dataset.over=locked;
   card.setAttribute("aria-pressed",fitted);
   card.setAttribute("aria-disabled",locked);
-  if(amount===0) {
+  if(field==="chip") {
+    const shortfall=locked && build.chip!=="empty";
+    const action=fitted?"Fitted":!amount?"Fit":shortfall?"Need":locked?"Locked":"Buy";
+    tag.replaceChildren(action);
+    if(amount && build.chip!=="empty") tag.append(tokenPrice(shortfall?amount-garage.tokens:amount));
+    const item=parts.chip.items[key];
+    const ratings=chipRatings(key).map((value,i)=>chipLabels[i+1]+" "+value+" of 3");
+    card.setAttribute("aria-label",[item.name,describe(field,key),...ratings,
+      "Cost "+tokens(chips[key].cost),"Specialty "+item.specialty,
+      shortfall?"Need "+tokens(amount-garage.tokens)+" more":action+(amount?" for "+tokens(amount):"")].join(", "));
+  } else if(amount===0) {
     tag.replaceChildren(element("small","owned",fitted?"Fitted":"Owned"));
   } else {
-    const coin=element("canvas","coin");
-    coin.setAttribute("aria-hidden","true");
-    Factory.tokenIcon(coin);
-    const row=element("b","token-count");
-    row.append(coin,document.createTextNode(String(amount)));
-    tag.replaceChildren(row,element("small","",locked?"Locked":"Buy"));
+    tag.replaceChildren(tokenPrice(amount),element("small","",locked?"Locked":"Buy"));
   }
 }
 
 function setupWorkshop() {
+  const labels=element("div","chip-labels");
+  labels.setAttribute("aria-hidden","true");
+  for(const label of chipLabels) labels.append(element("span","",label));
+  get("choices").append(labels);
   for(const [field,group] of Object.entries(parts)) {
     const tab=element("button");
     tab.dataset.slot=field;
@@ -2855,14 +3028,17 @@ function setupWorkshop() {
       const card=element("button","part");
       card.dataset.field=field;
       card.dataset.key=key;
-      const lines=element("span","lines");
-      const heading=element("span");
-      const stat=describe(field,key);
-      heading.append(element("strong","",item.name));
-      if (stat) heading.append(element("span","stat",stat));
-      const tag=element("span","price");
-      lines.append(heading,element("span","trait","+ "+item.plus),element("span","trait","- "+item.minus));
-      card.append(icon(field,key),lines,tag);
+      if(field==="chip") chipColumn(card,key,item);
+      else {
+        const lines=element("span","lines");
+        const heading=element("span");
+        const stat=describe(field,key);
+        heading.append(element("strong","",item.name));
+        if (stat) heading.append(element("span","stat",stat));
+        const tag=element("span","price");
+        lines.append(heading,element("span","trait","+ "+item.plus),element("span","trait","- "+item.minus));
+        card.append(icon(field,key),lines,tag);
+      }
       card.onclick=()=>fit(key);
       get("choices").append(card);
     }
@@ -2875,7 +3051,8 @@ function updateWorkshop() {
   get("wallet-balance").textContent=tokens(garage.tokens);
   get("part-title").textContent=group.title;
   const chipFitted=build.chip!=="empty";
-  message(chipFitted?group.prompt:"Buy the H1 to unlock your scanner.");
+  get("choices").dataset.field=activeSlot;
+  message(chipFitted?group.prompt:"Choose Eco to start scanning for 3 tokens.");
   for(const tab of get("slots").children) {
     const field=tab.dataset.slot;
     const key=build[field];
@@ -2883,7 +3060,7 @@ function updateWorkshop() {
     tab.querySelector("small").textContent=parts[field].items[key].short;
     Factory.icon(tab.querySelector("canvas"),field,key,true);
   }
-  for(const card of get("choices").children) {
+  for(const card of get("choices").querySelectorAll(".part")) {
     card.hidden=card.dataset.field!==activeSlot;
     if(!card.hidden) priceTag(card);
   }
@@ -2998,7 +3175,7 @@ function launch() {
   if(build.chip==="empty") {
     if(lesson) setLesson(1);
     else { activeSlot="chip"; updateWorkshop(); }
-    message("Fit your H1 scanner before running.",true);
+    message("Fit Eco before running.",true);
     get("choices").querySelector('[data-key="lite"]').focus({preventScroll:true});
     return;
   }
@@ -3137,7 +3314,12 @@ function updateHud() {
   let status="Driving";
   if(run.jump?.rocket) status="Rocket jump!";
   else if(run.boosting) status="Boost!";
-  else if(run.scan?.target==="curtain") status=run.curtainRecognized?"Curtain clear!":"Scanning";
+  else if(run.scan?.target==="curtain") {
+    const count=run.scan.passes;
+    status=run.curtainRecognized
+      ?parts.chip.items[run.build.chip].short+" · "+count+(count===1?" scan":" scans")
+      :"Scanning";
+  }
   else if(run.drop && !run.drop.landed) status="Incoming!";
   else if(run.floating) status="Floating";
   else if(run.jump) status="Jump!";
@@ -3223,7 +3405,7 @@ for(const canvas of document.querySelectorAll(".coin")) Factory.tokenIcon(canvas
 setupWorkshop();
 updateSpeed();
 Factory.progressIcons(get("marker"),get("finish-marker"));
-Factory.icon(get("studio-icon"),"chip","empty");
+for(const badge of document.querySelectorAll(".brand canvas")) Factory.brandIcon(badge);
 Intro.avatar(get("help").querySelector("canvas"),0);
 Intro.logo(get("wordmark"));
 new ResizeObserver(sizeTrack).observe(canvas);

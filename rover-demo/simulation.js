@@ -3,9 +3,9 @@
   // Detection and classification are features of the processor.
   const chips = {
     empty: { cost:0, scan:Infinity, draw:1.3 },
-    lite:  { cost:3, scan:.73, draw:1.8, speed:6.4 },
-    core:  { cost:5, scan:.48, draw:2.7, speed:7.8 },
-    pro:   { cost:6, scan:.25, draw:3.7, speed:13 }
+    lite:  { cost:3, scan:.73, draw:1.8, speed:6.4, accuracy:1 },
+    core:  { cost:5, scan:.48, draw:2.7, speed:7.8, accuracy:3 },
+    pro:   { cost:6, scan:.25, draw:3.7, speed:13, accuracy:2 }
   };
   const batteries = {
     standard: { cost:0, charge:33 },
@@ -91,9 +91,11 @@
         run.drop={start:run.tick, impact:run.tick+Math.round((course.drop-course.dropScan)/cruise/step), landed:false};
       }
       if(target && run.build.chip!=="empty") {
-        // Comparing two passes distinguishes flexible strips from a solid wall.
-        const passes=target==="curtain"?2:1;
-        run.scan={target,start:run.tick,end:run.tick+Math.ceil(passes*chip.scan/step),complete:false};
+        // Three visual clues distinguish a curtain from a wall. The camera
+        // sees one extra clue from above, and each scan adds its accuracy tier.
+        const cluesNeeded=run.jump?2:3;
+        const passes=target==="curtain"?Math.ceil(cluesNeeded/chip.accuracy):1;
+        run.scan={target,passes,start:run.tick,end:run.tick+Math.ceil(passes*chip.scan/step),complete:false};
       }
     }
     const scan=run.scan;
@@ -154,7 +156,7 @@
     }
     if(run.distance>=course.gate && !run.gateOpen) {
       run.distance=course.gate;
-      end(run,"empty","No chip installed","Fit an H-Series chip to detect the door and brake in time.");
+      end(run,"empty","No chip installed","Fit a processor so the rover can recognize the door.");
       return;
     }
     if(run.distance>=course.gate+2 && run.scan?.target==="gate") run.scan=null;
@@ -165,7 +167,7 @@
     }
     if(run.distance>=course.curtain && !run.curtainRecognized) {
       run.distance=course.curtain;
-      end(run,"curtain","Stopped at the curtain","H1 mistook it for a wall. Fit H2 or H3, or use spring wheels for an earlier scan.");
+      end(run,"curtain","Stopped at the curtain","Eco mistook it for a wall. Halden H2 Vision needs one scan. Try a faster scan with Rapid or an earlier view with springs.");
       return;
     }
     if(run.distance>=course.curtain+8 && run.scan?.target==="curtain") run.scan=null;
