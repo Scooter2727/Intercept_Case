@@ -1,44 +1,65 @@
 "use strict";
-const { chips, batteries, tires, starter, budget, step, cost, createRun, update } = RoverSim;
+const { chips, batteries, tires, boosters, floats, starter, budget, step, cost, createRun, update } = RoverSim;
 const get = id => document.getElementById(id);
 const canvas = get("track");
 const game = get("game");
 const build = { ...starter };
 const parts = {
   chip: {
-    slot: "Processor", title: "Halden H-Series",
-    prompt: "Choose a chip to turn on the scanner.",
-    items: {
-      empty: { name: "Empty socket", short: "Empty" },
-      lite: { name: "Halden H1", short: "H1 Lite", plus: "Lowest power draw", minus: "Slow with big models" },
-      core: { name: "Halden H2", short: "H2 Core", plus: "Handles larger models", minus: "Draws more than H1" },
-      pro: { name: "Halden H3", short: "H3 Pro", plus: "Reacts the quickest", minus: "Highest power draw" }
-    },
-    data: chips
+    slot:"Chip", title:"Halden H-Series", prompt:"Faster chips scan sooner and drive faster.",
+    data:chips,
+    items:{
+      empty:{name:"Empty socket",short:"Empty"},
+      lite:{name:"Halden H1",short:"H1",plus:"6.4 m/s at low power",minus:"Misreads paint"},
+      core:{name:"Halden H2",short:"H2",plus:"7.8 m/s, reads paint",minus:"Draws more than H1"},
+      pro:{name:"Halden H3",short:"H3",plus:"13 m/s, no braking",minus:"Highest power draw"}
+    }
   },
   battery: {
-    slot: "Battery", title: "Battery packs", prompt: "More capacity means more time on the track.",
-    items: {
-      standard: { name: "Standard pack", short: "Standard", plus: "Included with rover", minus: "Shorter range" },
-      extended: { name: "Extended pack", short: "Extended", plus: "Nearly double range", minus: "Fewer credits for gear" }
-    },
-    data: batteries
+    slot:"Battery", title:"Battery packs", prompt:"More capacity keeps your chip running longer.",
+    data:batteries,
+    items:{
+      standard:{name:"Standard",short:"Stock",plus:"Included with rover",minus:"Shortest range"},
+      extended:{name:"Plus pack",short:"Plus",plus:"Almost twice the range",minus:"Can run dry with H2"},
+      max:{name:"Max pack",short:"Max",plus:"Longest range",minus:"Fewer gear credits"}
+    }
   },
   tires: {
-    slot: "Tires", title: "Wheel sets", prompt: "Pick a tread for the terrain ahead.",
-    items: {
-      standard: { name: "Standard tires", short: "Standard", plus: "Good on flat ground", minus: "Slip on steep hills" },
-      grip: { name: "Grip tires", short: "Grip", plus: "Climb steep ramps", minus: "Cost two credits" }
-    },
-    data: tires
+    slot:"Wheels", title:"Wheel sets", prompt:"Climb the slope or launch over it.",
+    data:tires,
+    items:{
+      standard:{name:"Standard tires",short:"Stock",plus:"Fast rocket climb",minus:"Need uphill thrust"},
+      grip:{name:"Grip tires",short:"Grip",plus:"Climb without fuel",minus:"Slower uphill"},
+      spring:{name:"Spring wheels",short:"Spring",plus:"Jump ramps and paint",minus:"Jumps use power"}
+    }
   },
-  scan: {
-    slot: "Scanner", title: "Scan modes", prompt: "Your chip runs this model on the rover.",
-    items: {
-      quick: { name: "Quick Scan", short: "Quick", plus: "Low processing time", minus: "Can misread markings" },
-      detailed: { name: "Detailed Scan", short: "Detailed", plus: "Spots false hazards", minus: "Longer processing time" }
-    },
-    data: { quick: {cost:0}, detailed: {cost:0} }
+  booster: {
+    slot:"Rockets", title:"Rocket boosters", prompt:"Rockets help stock tires climb and dodge at X.",
+    data:boosters,
+    items:{
+      none:{name:"No booster",short:"None",plus:"Saves power",minus:"Needs a shield at X"},
+      jet:{name:"Single rocket",short:"Single",plus:"Uses less power",minus:"Needs a fast chip"},
+      twin:{name:"Twin rockets",short:"Twin",plus:"Even H1 can dodge",minus:"Highest power burst"}
+    }
+  },
+  float: {
+    slot:"Float", title:"Water crossing", prompt:"No float? Springs + twin rockets jump water.",
+    data:floats,
+    items:{
+      none:{name:"No float",short:"None",plus:"Fastest with a jump",minus:"Sinks without one"},
+      tube:{name:"Float ring",short:"Ring",plus:"Keeps rover afloat",minus:"Slower crossing"},
+      raft:{name:"Speed raft",short:"Raft",plus:"Full speed on water",minus:"Costs an extra credit"}
+    }
+  },
+  tool: {
+    slot:"Tool", title:"Optional tools", prompt:"Fit one tool. Tap it again to remove it.",
+    data:RoverSim.tools,
+    items:{
+      none:{name:"No tool",short:"None"},
+      shield:{name:"Impact shield",short:"Shield",plus:"Blocks the crate",minus:"Stops for 0.8 s"},
+      dynamo:{name:"Dynamo",short:"Regen",plus:"11 units per descent",minus:"No speed boost"},
+      turbo:{name:"Turbo drive",short:"Turbo",plus:"40% faster on flats",minus:"60% more power"}
+    }
   }
 };
 
@@ -48,6 +69,7 @@ let opening=true;
 let promptShown=false;
 let run=createRun(RoverSim.bare);
 let best=null;
+let records=null;
 let playback=1;
 let accumulator=0;
 let lastTime=0;
@@ -83,14 +105,14 @@ function message(text,error=false) {
 }
 
 function describe(field,key) {
-  if(field==="chip") return Math.round(RoverSim.scanSeconds(key,build.scan)*1000)+" ms";
+  if(field==="chip") return Math.round(chips[key].scan*1000)+" ms";
   if(field==="battery") return batteries[key].charge+" units";
   return "";
 }
 
 function fit(key) {
-  const removing=activeSlot==="chip" && build.chip===key;
-  const next=removing?"empty":key;
+  const removing=build[activeSlot]===key && (activeSlot==="chip" || activeSlot==="tool");
+  const next=removing ? (activeSlot==="chip"?"empty":"none") : key;
   const extra=cost({...build,[activeSlot]:next})-budget;
   if(extra>0) {
     message("Free up "+extra+" more credit"+(extra===1?"":"s")+" to fit this part.",true);
@@ -113,7 +135,7 @@ function setupWorkshop() {
     get("slots").append(tab);
 
     for (const [key,item] of Object.entries(group.items)) {
-      if(key==="empty") continue;
+      if(key==="empty" || (field==="tool" && key==="none")) continue;
       const card=element("button","part");
       card.dataset.field=field;
       card.dataset.key=key;
@@ -141,7 +163,11 @@ function updateWorkshop() {
   meter(get("budgetBar"),balance);
   get("part-title").textContent=group.title;
   const chipFitted=activeSlot==="chip" && build.chip!=="empty";
-  message(chipFitted?"Scanner online. Tap the chip to remove it.":group.prompt);
+  let hint=chipFitted?"Detection online. Tap the chip to remove it.":group.prompt;
+  if(activeSlot==="tool" && build.tool==="shield") hint="Shield replaces the dodge. Tap to remove.";
+  if(activeSlot==="tool" && build.tool==="dynamo") hint="Charges on landings too. Tap to remove.";
+  if(activeSlot==="booster" && build.tool==="shield") hint="Shield blocks the crate instead of dodging.";
+  message(hint);
   for(const tab of get("slots").children) {
     const field=tab.dataset.slot;
     const key=build[field];
@@ -152,7 +178,7 @@ function updateWorkshop() {
   for(const card of get("choices").children) {
     const {field,key}=card.dataset;
     card.hidden=field!==activeSlot;
-    if(field==="chip") card.querySelector(".stat").textContent=describe(field,key);
+
     card.setAttribute("aria-pressed",build[field]===key);
     card.dataset.over=cost({...build,[field]:key})>budget;
   }
@@ -197,9 +223,18 @@ function switchView(next) {
 }
 
 function finishRun() {
-  const improved=!best || run.distance>best.distance;
-  if(improved) best={distance:run.distance,build:{...run.build},charge:run.charge};
-  get("report").textContent=improved?"New record":"Run report";
+  const cleared=run.result.code==="finish";
+  const faster=cleared && records && run.tick<records.tick;
+  const improved=!best || run.distance>best.distance || faster;
+  if(improved) best={distance:run.distance,build:{...run.build},charge:run.charge,tick:run.tick};
+  if(cleared) {
+    records={
+      tick:Math.min(records?.tick??Infinity,run.tick),
+      spent:Math.min(records?.spent??Infinity,cost(run.build)),
+      battery:Math.max(records?.battery??0,batteryPercent(run))
+    };
+  }
+  get("report").textContent=faster?"Fastest run":improved?"New record":"Run report";
   get("best").textContent="Best "+displayDistance(best.distance);
   get("record").textContent=get("best").textContent;
   get("score").textContent=displayDistance(run.distance);
@@ -210,9 +245,22 @@ function finishRun() {
   get("result-title").focus({preventScroll:true});
 }
 
+function batteryPercent(entry) {
+  return Math.round(100*entry.charge/batteries[entry.build.battery].charge);
+}
+
 function showBuild(entry) {
   const saved=entry.build;
-  const batteryLeft=Math.round(100*entry.charge/batteries[saved.battery].charge);
+  const batteryLeft=batteryPercent(entry);
+  const cleared=entry.distance>=RoverSim.course.finish;
+  get("run-time").textContent=(entry.tick*step).toFixed(2)+" s";
+  get("result-detail").hidden=cleared;
+  get("records").hidden=!cleared;
+  if(cleared) {
+    get("fastest").textContent=(records.tick*step).toFixed(2)+" s";
+    get("cheapest").textContent=records.spent+" cr";
+    get("reserve").textContent=records.battery+"%";
+  }
   get("run-stats").textContent=cost(saved)+" / "+budget+" credits spent · "+batteryLeft+"% battery left";
   showParts(saved,get("loadout"));
 }
@@ -233,6 +281,8 @@ function launch() {
   run=createRun(build);
   run.previousBest=best?.distance;
   switchView("run");
+  get("abort").textContent="Workshop";
+  get("return").textContent="Back to workshop";
   updateHud();
   showParts(build,get("live-parts"));
   get("track-total").textContent="Goal "+displayDistance(RoverSim.course.finish);
@@ -248,7 +298,7 @@ function enterWorkshop() {
 
 function toWorkshop() {
   if(run?.result) {
-    const suggestion={empty:"chip",grip:"tires",battery:"battery",decoy:"scan","late-marking":"chip","late-gate":"chip"};
+    const suggestion={grip:"tires",battery:"battery",crate:"booster",late:"booster",sunk:"float",decoy:"tires"};
     activeSlot=suggestion[run.result.code]||"chip";
   }
   run=null;
@@ -264,8 +314,8 @@ function showBest() {
   get("score").textContent=displayDistance(best.distance);
   get("result-title").textContent=best.distance>=RoverSim.course.finish?"Course cleared":"Best build";
   get("result-detail").textContent=best.build.chip==="empty"
-    ?"Fit an H-Series chip to turn on the scanner and detect the door."
-    :"Your "+parts.chip.items[best.build.chip].name+" ran "+parts.scan.items[best.build.scan].name+" on the rover.";
+    ?"Fit a chip to detect the door."
+    :"The "+parts.chip.items[best.build.chip].name+" detected hazards in "+describe("chip",best.build.chip)+".";
   showBuild(best);
   switchView("summary");
   get("result-title").focus({preventScroll:true});
@@ -284,8 +334,16 @@ get("speed").onclick=()=>{
 get("run").onclick=launch;
 get("choose-chip").onclick=()=>get("collision").close();
 get("collision").onclose=enterWorkshop;
-get("abort").onclick=toWorkshop;
-get("return").onclick=toWorkshop;
+function stopOrSkip() {
+  if(run?.result) {
+    run.effectStart=performance.now()-Factory.settleTime(run.result.code);
+    finishRun();
+  } else {
+    toWorkshop();
+  }
+}
+get("abort").onclick=stopOrSkip;
+get("return").onclick=stopOrSkip;
 get("edit").onclick=toWorkshop;
 get("finish").onclick=showBest;
 
@@ -303,14 +361,22 @@ function updateHud() {
   const distance=displayDistance(run.distance);
   const charge=percent+"%";
   let status="Driving";
-  if(run.gateOpen && run.distance<RoverSim.course.gate+2) status="Braking";
+  if(run.shieldHit!==null && (run.tick-run.shieldHit)*step<.8) status="Blocked!";
+  else if(run.jump?.rocket) status="Rocket jump!";
+  else if(run.boosting) status="Boost!";
+  else if(run.recoveredAt!==null && (run.tick-run.recoveredAt)*step<.8) status="Recharged!";
+  else if(run.drop && !run.drop.landed) status="Incoming!";
+  else if(run.floating) status="Floating";
+  else if(run.jump) status="Jump!";
+  else if(run.turbo) status="Turbo!";
+  else if(run.gateOpen && run.distance<RoverSim.course.gate+2) status="Braking";
   else if(run.scan && !run.scan.complete && run.build.chip!=="empty") status="Scanning";
   else if(run.distance>=RoverSim.course.crest && run.distance<RoverSim.course.crest+6) status="Checkpoint";
   if(get("status").textContent!==status) get("status").textContent=status;
   if(get("distance").textContent!==distance) get("distance").textContent=distance;
   if(get("charge").textContent!==charge) {
     get("charge").textContent=charge;
-    meter(get("powerBar"),Math.ceil(percent/10));
+    meter(get("powerBar"),Math.ceil(percent*budget/100));
   }
 }
 
@@ -326,18 +392,28 @@ function frame(now) {
     updateHud();
     if(run.result) {
       run.effectStart=now;
-      if (!opening) finishRun();
+      if (!opening && Factory.settleTime(run.result.code)) {
+        get("status").textContent=({grip:"Losing grip",sunk:"Splash!",crate:"Crushed!",late:"Clipped!"})[run.result.code]||"Crash!";
+        get("abort").textContent=get("return").textContent="Show results";
+      }
     }
     needsPaint=true;
   }
-  if (opening && run.result && !promptShown && now-run.effectStart>=420) {
-    promptShown=true;
-    get("collision").showModal();
+  // Keep the camera on the failure in real time, even at 4x simulation speed.
+  const duration=run?.result ? Factory.settleTime(run.result.code) : 0;
+  const age=run?.result ? now-run.effectStart : 0;
+  if (view==="run" && run.result && (lowMotion.matches || age>=duration)) {
+    if(!opening) finishRun();
+    else if(!promptShown) {
+      promptShown=true;
+      needsPaint=true;
+      get("collision").showModal();
+    }
   }
-  const effects=run?.result && now-run.effectStart<900;
+  const effects=run?.result && age<Math.max(duration,900);
   if(needsPaint || (!lowMotion.matches && (effects || (view==="workshop" && now-lastPaint>90)))) {
     Factory.render(canvas,available,view==="summary"?best.build:build,activeSlot,
-      view==="summary"?null:run,lowMotion.matches?(run?.effectStart??0)+1000:now);
+      view==="summary"?null:run,lowMotion.matches?(run?.effectStart??0)+Math.max(duration,900):now);
     lastPaint=now;
     needsPaint=false;
   }
@@ -346,12 +422,12 @@ function frame(now) {
 
 setupWorkshop();
 updateSpeed();
-Factory.progressIcons(get("marker"),get("finish-flag"));
-Factory.icon(get("scanner-icon"),"scan","detailed");
+Factory.progressIcons(get("marker"),get("finish-marker"));
+Factory.icon(get("chip-icon"),"chip","empty");
 new ResizeObserver(sizeTrack).observe(canvas);
 switchView("run");
 document.addEventListener("visibilitychange",()=>{ lastTime=performance.now(); });
-document.fonts.ready.then(()=>{
+document.fonts.load("16px Jersey").catch(()=>document.fonts.ready).then(()=>{
   lastTime=performance.now();
   requestAnimationFrame(frame);
 });

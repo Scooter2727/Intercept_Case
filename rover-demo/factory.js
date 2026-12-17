@@ -311,33 +311,37 @@ const Factory = (() => {
   }
 
   function elevation(d) {
-    const {hill,crest,marking}=RoverSim.course;
+    const {hill,crest,hillEnd,marking,rise,riseEnd}=RoverSim.course;
     if (d < hill) return 0;
     if (d < crest) return (d-hill)*.55;
-    if (d < 61) return (61-d)*.55;
+    if (d < hillEnd) return (hillEnd-d)*.55;
     if (d < marking) return 0;
-    if (d < 77) return (d-marking)*.36;
-    if (d < 82.5) return (82.5-d)*.36;
+    if (d < rise) return (d-marking)*.36;
+    if (d < riseEnd) return (riseEnd-d)*.36;
     return 0;
   }
 
-  function battery(x,y,extended,charge=1) {
-    const size=extended?39:30;
+  const packCells=key=>({standard:3,extended:4,max:5})[key];
+  const packWidth=key=>packCells(key)*9+3;
+  function battery(x,y,key,charge=1) {
+    const size=packWidth(key);
+    const cells=packCells(key);
     cut(x-2,y-2,size+4,20,2,ink);
     box(x,y,size,16,"#5f566f");
     box(x+1,y,size-2,2,"#b4a9c2");
     box(x+1,y+3,size-2,12,"#171629");
-    for (let i=0;i<(extended?4:3);i++) {
-      const lit = i/(extended?4:3)<charge;
+    for (let i=0;i<cells;i++) {
+      const lit = i/cells<charge;
       const a=x+3+i*9;
       box(a,y+4,6,10,lit?"#2285a0":"#453853");
-      box(a+1,y+5,4,9,lit?"#55e4df":"#624352");
+      box(a+1,y+5,4,9,lit?(key==="max"?"#a3ff61":"#55e4df"):"#624352");
       box(a+1,y+5,2,9,lit?"#b2ffff":"#7c5156");
     }
     if(charge>0) light(x+15,y+9,17,"#42dbff30");
   }
 
-  function wheel(x,y,grip,rotation=0) {
+  function wheel(x,y,key,rotation=0) {
+    const grip=key==="grip";
     const outer = grip?17:16;
     disc(x,y,outer,ink);
     disc(x,y-1,14,"#252233");
@@ -374,6 +378,13 @@ const Factory = (() => {
     box(x-2,y,4,2,"#d67818");
     box(x-6,y-8,4,2,"#ffd656");
     box(x+6,y+2,2,4,"#fb9f16");
+    if(key==="spring") {
+      disc(x,y,10,"#34543c");
+      disc(x,y,8,ink);
+      for(let k=-6;k<6;k+=4) line(x-4,y+k+2,x+3,y+k,2,"#adff43");
+      box(x-5,y-7,11,2,"#eaffb9");
+      box(x-5,y+6,11,2,"#eaffb9");
+    }
   }
 
   function eye(x,y,awake,detailed,time) {
@@ -468,7 +479,73 @@ const Factory = (() => {
     }
   }
 
-  function rover(config,charge,time,spin,active) {
+  function rocket(x,y,key) {
+    const centers=key==="twin"?[-8,8]:[0];
+    for(const offset of centers) {
+      const cy=y+offset;
+      cut(x-16,cy-8,13,16,2,ink);
+      box(x-14,cy-6,8,12,"#665672");
+      box(x-14,cy-5,8,2,"#aa94a4");
+      box(x-14,cy-3,2,7,"#ff5b28");
+      cut(x-9,cy-8,25,16,4,ink);
+      cut(x-7,cy-6,21,12,3,"#ad2338");
+      cut(x-7,cy-5,21,8,2,"#ed4829");
+      box(x-5,cy-5,14,2,"#ffad6a");
+      box(x-3,cy-6,4,12,"#ffefbe");
+      line(x+5,cy-2,x+8,cy,2,"#fff09d");
+      line(x+8,cy,x+5,cy+2,2,"#fff09d");
+    }
+  }
+
+  function floatIcon(x,y,key) {
+    if(key==="raft") {
+      cut(x-16,y-10,32,21,6,ink);
+      cut(x-14,y-8,28,17,5,"#009e83");
+      cut(x-12,y-8,24,5,2,"#6fffd4");
+      cut(x-9,y-4,18,9,3,"#0d3f54");
+      box(x-5,y-2,11,5,"#598e9b");
+      for(const dx of [-10,8]) box(x+dx,y+3,3,5,"#ffe980");
+    } else {
+      disc(x,y,15,ink);
+      disc(x,y,13,"#c04d1c");
+      disc(x,y-1,12,"#ff891d");
+      box(x-3,y-13,6,26,"#fff0c7");
+      box(x-13,y-3,26,6,"#fff0c7");
+      disc(x,y,7,"#873721");
+      disc(x,y,6,ink);
+      disc(x,y,4,"#233856");
+      box(x-9,y-8,4,2,"#ffe679");
+    }
+  }
+
+  function pontoon(key,amount) {
+    const fast=key==="raft";
+    const w=snap(22+amount*(fast?102:90));
+    const x=4-snap(w/2);
+    const y=-24+snap(amount*8);
+    const h=10+snap(amount*8);
+    cut(x,y,w,h,4,ink);
+    cut(x+2,y+2,w-4,h-4,3,fast?"#056664":"#ad3e1d");
+    cut(x+2,y+2,w-4,h-6,2,fast?"#17c79b":"#ff8119");
+    box(x+5,y+2,w-10,2,fast?"#74ffcf":"#ffcb55");
+    const band=snap(w*.09);
+    for(const pos of [.17,.74]) box(x+snap(pos*w),y+2,band,h-4,fast?"#ffe590":"#fff6d3");
+    if(fast && amount>.55) box(x+6,y+h-5,w-12,2,"#004d58");
+  }
+
+  function nozzleFlame(x,y,scale,tick) {
+    const length=scale*(45+9*Math.sin(tick*.54));
+    for(let i=0;i<length;i++) {
+      const r=snap(scale*(8*(1-i/length)+Math.sin(i+tick*.4)));
+      if(r<1) continue;
+      box(x-i,y-r,1,2*r,"#f4431d");
+      if(r>1) box(x-i,y-r+2,1,2*r-3,"#ffb12b");
+      if(r>3) box(x-i,y-r+4,1,2*r-7,"#fffce1");
+    }
+    light(x-7,y,21*scale,"#ff992c85");
+  }
+
+  function rover(config,charge,time,spin,active,inflate) {
     // Axle, leaf springs, engine case, back light and sensor assembly.
     cut(-45,-44,91,36,4,ink);
     box(-36,-37,74,26,"#393749");
@@ -480,7 +557,7 @@ const Factory = (() => {
     box(-14,-17,28,1,"#746c85");
     if (config.battery) {
       box(-37,-71,36,7,ink);
-      battery(-32,config.battery==="extended"?-86:-82,config.battery==="extended",charge);
+      battery(-16-Math.floor(packWidth(config.battery)/2),config.battery==="standard"?-82:-86,config.battery,charge);
     }
     cut(-49,-68,102,39,6,ink);
     cut(-46,-66,97,35,5,"#874521");
@@ -516,8 +593,8 @@ const Factory = (() => {
     box(18,-36,30,2,"#70502e");
     box(43,-35,6,2,"#e49017");
     box(50,-57,2,17,"#f8a126");
-    if (config.scan) {
-      eye(35,-50,charge>0 && config.chip!=="empty",config.scan==="detailed",time);
+    if (config.battery) {
+      eye(35,-50,charge>0 && config.chip!=="empty",RoverSim.chips[config.chip].readsPaint,time);
     } else {
       // The first chassis has a blank front plate where the scanner will mount.
       cut(18,-60,31,24,3,"#39354a");
@@ -542,12 +619,23 @@ const Factory = (() => {
       for(const x of [-12,9]) for(const y of [-57,-42]) bolt(x,y);
       for(let x=-8;x<8;x+=6) line(x,-46,x+5,-53,3,"#5d3f32");
     }
-    wheel(-24,-16,config.tires==="grip",spin);
-    wheel(33,-16,config.tires==="grip",spin);
+    if(config.booster!=="none") rocket(-49,-47,config.booster);
+    if(config.tires==="spring") {
+      for(const x of [-24,33]) {
+        box(x-7,-39,14,12,ink);
+        for(let y=-37;y<-28;y+=4) line(x-5,y+2,x+4,y,2,"#ccff6c");
+      }
+    }
+    wheel(-24,-16,config.tires,spin);
+    wheel(33,-16,config.tires,spin);
+    if(config.float!=="none") pontoon(config.float,inflate);
     if (active && active!=="chip") {
-      const frames=active==="tires"?[[-24,-16,17],[33,-16,17]]:active==="battery"?[[-16,-74,15]]:[[35,-50,12]];
+      const frames={
+        tires:[[-24,-16,18],[33,-16,18]], battery:[[-16,-77,packWidth(config.battery)/2+3]],
+        booster:[[-49,-47,18]], float:[[4,-19,13]]
+      }[active];
       for(const [x,y,r] of frames) {
-        const rh=active==="battery"?11:r;
+        const rh=active==="battery"?11:active==="float"?7:r;
         for(const sx of [-1,1]) for(const sy of [-1,1]) {
           line(x+r*sx,y+rh*sy,x+(r-5)*sx,y+rh*sy,1,"#68f8ff");
           line(x+r*sx,y+rh*sy,x+r*sx,y+(rh-5)*sy,1,"#68f8ff");
@@ -560,27 +648,51 @@ const Factory = (() => {
     const prior=ctx;
     canvas.width=canvas.height=tab?24:36;
     ctx=canvas.getContext("2d");
-    if (field==="chip") {
-      chip(tab?3:3,tab?3:3,tab?18:30,key);
-    } else if (field==="battery") {
-      const small=key==="standard";
-      const scale=tab?(small?.66:.51):(small?.98:.82);
+    if(field==="chip") chip(3,3,tab?18:30,key);
+    else if(field==="battery") {
+      const width=packWidth(key);
+      const scale=canvas.width/(width+5);
       ctx.scale(scale,scale);
-      const center = canvas.width/scale/2;
-      battery(center-(small?15:19),center-8,!small);
-    } else if (field==="tires") {
-      if(tab) ctx.scale(2/3,2/3);
-      wheel(18,18,key==="grip");
+      const center=canvas.width/scale/2;
+      battery(center-width/2,center-8,key);
     } else {
       if(tab) ctx.scale(2/3,2/3);
-      disc(18,18,14,ink);
-      disc(18,18,12,"#5c647f");
-      eye(18,18,true,key==="detailed",0);
+      if(field==="tires") wheel(18,18,key);
+      if(field==="booster") rocket(18,18,key);
+      if(field==="float") floatIcon(18,18,key);
+      if(key==="none") {
+        box(0,0,36,36,"#202138ac");
+        line(3,30,30,3,4,ink);
+        line(4,31,31,4,2,"#ff968a");
+      }
     }
     ctx=prior;
   }
 
-  function progressIcons(marker,flag) {
+  // The course and progress rail use the same 17 x 21 pixel pins.
+  const pinColors={checkpoint:"#68ffdc",best:"#d3abff",finish:"#ffca41"};
+  function pin(x,y,kind) {
+    const color=pinColors[kind];
+    cut(x-8,y-8,17,16,4,ink);
+    cut(x-6,y-6,13,12,3,color);
+    box(x-3,y-6,7,1,"#fffce5");
+    for(let i=0;i<6;i++) {
+      box(x-5+i,y+7+i,11-2*i,1,ink);
+      if(i<4) box(x-3+i,y+6+i,7-2*i,1,color);
+    }
+    if(kind==="finish") {
+      line(x-4,y-1,x-2,y+1,2,ink);
+      line(x-2,y+1,x+3,y-4,2,ink);
+    } else if(kind==="best") {
+      box(x-1,y-4,3,8,ink);
+      box(x-4,y-1,9,2,ink);
+      box(x-2,y-2,5,4,ink);
+    } else {
+      cut(x-3,y-3,7,6,2,ink);
+    }
+  }
+
+  function progressIcons(marker,goal) {
     const previous=ctx;
     ctx=marker.getContext("2d");
     cut(0,2,21,9,2,ink);
@@ -596,13 +708,8 @@ const Factory = (() => {
       disc(x,10,2,"#575770");
       box(x-1,9,2,2,"#f9b631");
     }
-    ctx=flag.getContext("2d");
-    box(0,0,3,17,ink);
-    box(1,1,1,15,"#ffeea9");
-    box(2,1,12,10,ink);
-    for(let i=0;i<5;i++) for(let j=0;j<4;j++) {
-      if ((i+j)%2===0) box(3+i*2,2+j*2,2,2,"#fff9e5");
-    }
+    ctx=goal.getContext("2d");
+    pin(8,8,"finish");
     ctx=previous;
   }
 
@@ -645,30 +752,28 @@ const Factory = (() => {
     light(x+14,top+4,17+snap(2*Math.cos(time/120)),lift>0?"#40fbda69":"#fb4d3682");
   }
 
-  function flag(x,y,word,color,pole=75) {
-    ctx.font="12px Jersey";
-    const labelWidth=Math.ceil(ctx.measureText(word).width)+7;
-    box(x-1,y-pole,3,pole,ink);
-    box(x,y-pole,1,pole,"#ded3c9");
-    box(x-1,y-pole-1,labelWidth+2,14,ink);
-    box(x,y-pole,labelWidth,12,color);
-    ctx.fillStyle=ink;
-    ctx.fillText(word,snap(x+3),snap(y-pole+9));
+  function courseMarker(x,y,kind,clearance) {
+    if(x<-10 || x>ctx.canvas.width+10) return;
+    const color=pinColors[kind];
+    light(x,y,13,color+"70");
+    cut(x-7,y-2,15,5,2,ink);
+    box(x-5,y-1,11,2,color);
+    pin(x,y-12-clearance,kind);
   }
 
   // Composite once at native resolution so wheel edges and socket pins stay sharp.
-  const sprite=surface(124,96,()=>{});
+  const sprite=surface(146,102,()=>{});
   const spriteContext=sprite.getContext("2d");
-  function drawRover(config,charge,time,spin,active) {
+  function drawRover(config,charge,time,spin,active,inflate=0) {
     const scene=ctx;
     ctx=spriteContext;
     ctx.clearRect(0,0,sprite.width,sprite.height);
     ctx.save();
-    ctx.translate(59,92);
-    rover(config,charge,time,spin,active);
+    ctx.translate(76,96);
+    rover(config,charge,time,spin,active,inflate);
     ctx.restore();
     ctx=scene;
-    ctx.drawImage(sprite,-59,-92);
+    ctx.drawImage(sprite,-76,-96);
   }
 
   // Each axle rides the highest point beneath the circular tire's contact patch.
@@ -693,72 +798,302 @@ const Factory = (() => {
     return {slope, y:rear+scale*(24*Math.sin(slope)+16*Math.cos(slope)),x:center-radius*Math.sin(slope)};
   }
 
+  const crashMs=800;
+  const slipMs=1500;
+  const isCrash=code=>code==="empty";
+  const settleTime=code=>({empty:crashMs,grip:slipMs,crate:950,late:950,sunk:1150})[code]??0;
+  const clamp=t=>Math.max(0,Math.min(1,t));
+
+  function puff(x,y,r,opacity,soot) {
+    ctx.save();
+    ctx.globalAlpha=opacity;
+    disc(x,y,r,soot?"#352c42":"#617691");
+    disc(x,y-1,r-1,soot?"#695469":"#bacadb");
+    disc(x-1,y-r*.4,Math.floor(r*.58),soot?"#a48883":"#edf4fb");
+    ctx.restore();
+  }
+
+  function explosion(x,y,scale,age) {
+    if(age>=crashMs) return;
+    const size=Math.max(.44,scale);
+    // Stagger the billows so the flash gives way to a short trail of smoke.
+    for(let i=0;i<7;i++) {
+      const t=clamp((age-90-37*i)/480);
+      if(!t || t===1) continue;
+      const drift=(i%2 ? 1 : -1)*(5+i*2)*(t+.25);
+      puff(x+drift*size,y-(8+39*t+i)*size,Math.max(2,snap(size*(4+8*t))),.85*(1-t*t),true);
+    }
+    if(age<380) {
+      const t=age/380;
+      const radius=size*(.35+.65*clamp(age/90))*(1-clamp((age-130)/250));
+      const cy=y-13*t*size;
+      light(x,cy,53*radius,"#ff812995");
+      // Paint the outline of the entire burst before filling its hot core.
+      const lobes=[[0,0,17],[-14,-3,8],[-7,-13,9],[9,-11,10],[15,1,8],[5,10,9],[-10,9,7]];
+      for(const [inset,color] of [[0,"#701c29"],[2,"#e53d17"],[4,"#ff9117"],[6,"#ffda32"]]) {
+        for(const [dx,dy,r] of lobes) {
+          disc(x+dx*radius,cy+dy*radius,Math.floor((r-inset)*radius),color);
+        }
+      }
+      disc(x-2*radius,cy,Math.floor(8*radius),"#fffcc9");
+      if(age<100) {
+        const ray=snap(26*size*(1-age/100));
+        line(x-ray,y,x+ray,y,2,"#fffadd");
+        line(x,y-ray,x,y+ray,2,"#fffadd");
+      }
+    }
+    // Embers travel in repeatable arcs, with shorter tails as they cool.
+    for(let i=0;i<15;i++) {
+      const t=age/(410+i%5*72);
+      if(t>=1) continue;
+      const vx=Math.cos(i*2.4)*(30+i%4*11);
+      const vy=-(30+i*29%90);
+      const sx=x+vx*t*size;
+      const sy=y+(vy*t+116*t*t)*size;
+      if(sy>road) continue;
+      const tail=Math.min(t,.12*(1-t));
+      line(sx,sy,sx-vx*tail*size,sy-(vy+232*t)*tail*size,1,"#ff7220");
+      box(sx,sy,t<.45?2:1,t<.45?2:1,t<.55?"#fffab4":"#ffb32e");
+    }
+  }
+
+  // Only the artwork moves after a failed climb. The score stays at the ramp.
+  function skid(age) {
+    const climb=clamp(age/360);
+    const slip=clamp((age-720)/660);
+    const strain=clamp(age/160)*(1-clamp((age-630)/170));
+    const slide=slip*slip*(3-2*slip);
+    return {
+      offset:18*climb*(2-climb)+1.4*strain*Math.sin(age/36)-56*slide,
+      spin:Math.min(age,770)*.019-3.5*slide,
+      pitch:-strain*(.035+.025*Math.sin(age/33))+.045*Math.sin(Math.PI*clamp((age-1200)/260))
+    };
+  }
+
+  function tireSmoke(center,terrain,scale,age) {
+    // Keep each puff at its takeoff point as the rover slides back through it.
+    for(let i=0;i<10;i++) {
+      const born=70+i*73;
+      const t=(age-born)/510;
+      if(t<0 || t>=1) continue;
+      const origin=center+skid(born).offset*scale;
+      const dx=(6+t*(30+6*(i%4)))*scale;
+      const dy=(2+t*t*(17+5*(i%3)))*scale;
+      const r=Math.max(2,snap((3+t*9)*scale));
+      for(const axle of [-24,33]) {
+        const x=origin+axle*scale;
+        const y=terrain(x);
+        puff(x-dx,y-dy,r,.92*(1-t*t),false);
+        box(x-1.25*dx,y-12*scale*Math.sin(Math.PI*t),2,1,"#ffda74");
+      }
+    }
+  }
+
+  // Draw the warning on the deck in perspective, under the suspended load.
+  function dropZone(x,state,scale,age) {
+    const drop=state.drop;
+    const hit=["crate","late"].includes(state.result?.code);
+    const r=snap(24*scale);
+    if(x<-r-15 || x>ctx.canvas.width+r+15) return;
+    const blink=Math.floor(state.tick/12)%2;
+    const color=drop?.landed?"#af423a":blink?"#ff3e2d":"#ff8156";
+    for(const sign of [-1,1]) {
+      line(x-12*sign-3,road-9,x+12*sign-3,road+3,6,"#5b1e32");
+      line(x-12*sign-2,road-8,x+12*sign-2,road+4,4,color);
+    }
+    if(!drop?.landed) light(x,road,22,"#ff32164a");
+    // The collision check happens when the crate first reaches roof height.
+    const fall=drop ? clamp((state.tick-drop.start)/(drop.impact-drop.start)) : 0;
+    const after=drop?.landed ? clamp((state.tick-drop.impact)*RoverSim.step/.24) : 0;
+    const roof=road-(state.result?.code==="late"?54:75)*scale;
+      // Leave the warning and the progress rail clear, including the stacked phone HUD.
+      const y0=2*r+(ctx.canvas.width<235?82:44);
+    const bottom=snap(y0+(roof-y0)*fall*fall+(hit ? 5*clamp(age/120) : (road-roof)*after));
+    const y=bottom-r*2;
+    if(fall<.1) {
+      box(x-2,0,4,y,ink);
+      box(x-1,0,1,y,"#a5bbce");
+      cut(x-6,y-4,12,8,2,ink);
+      box(x-4,y-3,8,3,"#f38729");
+    } else if(fall<1) {
+      for(let i=-1;i<=1;i++) box(x+i*(r-3),y-12+i*3,1,9-i*3,"#a3d7ffac");
+    }
+    if(!drop?.landed) {
+      for(let i=0;i<2;i++) {
+        const cy=bottom+7+i*6;
+        line(x-6,cy,x,cy+3,2,color);
+        line(x,cy+3,x+6,cy,2,color);
+      }
+    }
+    cut(x-r,y,2*r,2*r,2,ink);
+    box(x-r+2,y+2,2*r-4,2*r-4,"#934129");
+    box(x-r+2,y+2,2*r-4,2,"#ffbf57");
+    box(x-r+4,y+5,2*r-8,2*r-9,"#481f32");
+    for(const sign of [-1,1]) {
+      line(x-(r-6)*sign-1,y+5,x+(r-6)*sign-1,bottom-8,3,"#d96332");
+    }
+    stripe(x-r+2,bottom-6,2*r-4,4);
+    cut(x-5,y+r-6,11,11,2,ink);
+    box(x-1,y+r-5,3,5,"#ffce40");
+    box(x-1,y+r+1,3,2,"#ffce40");
+  }
+
+  function channel(left,right,tick,front) {
+    if(right<0 || left>ctx.canvas.width) return;
+    if(!front) {
+      box(left,road-7,right-left,artHeight-road+7,"#13527b");
+      for(const edge of [left-7,right]) {
+        box(edge,road-8,7,23,ink);
+        stripe(edge+1,road-7,5,20);
+      }
+    }
+    const seconds=tick*RoverSim.step;
+    for(let x=Math.max(0,left);x<Math.min(ctx.canvas.width,right);x++) {
+      const u=x-left;
+      const wave=Math.sin(u*.15+seconds*4)+Math.sin(u*.28-seconds*3)*.65;
+      const y=road+snap(wave)+(front?1:-7);
+      box(x,y,1,artHeight-y,front?"#116db1":"#1db6da");
+      box(x,y,1,2,front?"#57ecff":"#b7fcff");
+      if(front) {
+        box(x,y+6,1,12,"#174784");
+        if((u+snap(seconds*12))%23<9) box(x,y+5,1,1,"#3bbbd6");
+        if((u+snap(seconds*9))%37<10) box(x,y+10,1,2,"#2378b8");
+        if(wave<-1) box(x,y-1,1,2,"#e8ffff");
+      }
+    }
+  }
+
+  function spray(x,y,scale,age) {
+    for(let i=0;i<22;i++) {
+      const t=age/(560+(i%6)*78);
+      if(t>=1) continue;
+      const dx=(i%2?1:-1)*(12+t*(24+i%5*8));
+      const dy=(33+i*19%47)*4*t*(1-t);
+      const size=snap(2+scale*(i%4));
+      box(x+dx*scale,y-dy*scale,size,size,i%3?"#66e6ff":"#f2ffff");
+    }
+  }
+
   function drawRun(width,state,time,available) {
-    const {gate,crest,finish,marking}=RoverSim.course;
-    const at = state.distance;
+    const {gate,crest,finish,marking,drop,water,bank}=RoverSim.course;
+    const at=state.distance;
     const opening=!state.build.battery;
     const unit=opening?Math.min(13,available/32):Math.min(11,Math.max(6,available/32));
-    const center=snap(available*(opening && available<160 ? .305 : .245));
+    const scale=opening?Math.min(.88,available/243):Math.min(.77,available/325);
+    const code=state.result?.code;
+    const age=state.effectStart===undefined?0:Math.max(0,time-state.effectStart);
+    const slip=code==="grip" ? skid(age) : null;
+    const sunk=code==="sunk";
+    const sink=sunk?clamp(age/750):0;
+    const struck=code==="crate" || code==="late";
+    const shift=(slip?.offset??0)*scale;
+    const anchor=snap(available*(opening && available<160 ? .305 : .245));
+    const center=slip ? Math.max(anchor,snap(70*scale-shift)) : anchor;
     const pos=d=>snap(center+(d-at)*unit);
     const ground=d=>snap(road-elevation(d)*unit);
     const floorY=ground(at);
-    const scale=opening?Math.min(.88,available/243):Math.min(.77,available/325);
     const nose=snap(59*scale);
-    const scroll=snap(at*unit);
+    const scroll=snap(at*unit)-(center-anchor);
     drawWall(width,snap(scroll*.39),wallHeight);
     drawTrack(width,scroll,x=>ground(at+(x-center)/unit)-(road-wallHeight));
+    channel(pos(water),pos(bank),state.tick,false);
     if(pos(gate)>-100) {
-      // A late scan must still lift the shutter clear before the bumper arrives.
       let lift=0;
       if(state.gateOpen) {
         const elapsed=state.scan?.target==="gate" ? state.tick-state.scan.end : 22;
         lift=Math.min(1,Math.max(elapsed/22,1-(gate-at)));
       }
-      door(pos(gate)+nose, lift, time);
+      door(pos(gate)+nose,lift,time);
     }
-    const stripeX=pos(marking)+nose+14;
     for(let i=0;i<4;i++) {
-      const offset=i*4-12;
-      const stripeY=ground(marking+(nose+14+offset)/unit);
-      box(stripeX+offset,stripeY-5,3,10,"#fc3e33");
-      box(stripeX+offset,stripeY-5,3,2,"#fff597");
+      const offset=i*4-6;
+      const stripeY=ground(marking+offset/unit);
+      box(pos(marking)+offset,stripeY-5,3,10,"#fc3e33");
+      box(pos(marking)+offset,stripeY-5,3,2,"#fff597");
     }
-    flag(pos(crest),ground(crest),"CHECKPOINT","#70f9dc",60);
-    flag(pos(finish)+nose,road,"FINISH","#ffcd4e",81);
-    if (state.previousBest && state.previousBest!==finish) {
-      flag(pos(state.previousBest),ground(state.previousBest),"BEST","#d2bdff",86);
+    courseMarker(pos(crest),ground(crest),"checkpoint",7);
+    courseMarker(pos(finish)+nose,road,"finish",snap(70*scale)+8);
+    if(state.previousBest && state.previousBest!==finish && Math.abs(at-state.previousBest)>5) {
+      courseMarker(pos(state.previousBest),ground(state.previousBest),"best",18);
     }
-    const code=state.result?.code;
-    const age=state.effectStart===undefined?0:Math.max(0,time-state.effectStart);
-    const spin=at*1.42+(code==="grip"?Math.min(age,780)/34:0);
-    const rollBack = code==="grip" ? Math.min(age/40,8) : 0;
+    dropZone(pos(drop),state,scale,age);
+    const spin=at*1.42+(slip?.spin??0);
     const braking=state.gateOpen&&at<gate+2;
-    const impact=code==="empty"||code==="late-gate";
-    const kick=impact?Math.max(0,1-age/430):0;
-    if(state.scan && !state.scan.complete && state.build.chip!=="empty" && !code) {
-      const lensX=center+snap(35*scale),lensY=floorY-snap(50*scale);
-      for(let i=0;i<unit*7;i++) {
-        box(lensX+i,lensY-i*.24,1,1+i*.54,"#49f9fb39");
-        box(lensX+i,lensY+i*Math.sin(time/95)*.22,1,1,"#5af9fb");
+    const impact=isCrash(code);
+    const kick=impact ? Math.sin(Math.PI*clamp(age/340)) : 0;
+    const terrain=x=>road-elevation(at+(x-center)/unit)*unit;
+    const pose=wheelPose(center+shift,scale,terrain);
+    // A spring launch follows a parabola between the two flat landing pads.
+    if(state.jump) {
+      const {start,end,height}=state.jump;
+      const f=clamp((at-start)/(end-start));
+      pose.x=center;
+      pose.y=road-4*f*(1-f)*height*unit;
+      pose.slope=-.23*Math.sin(2*Math.PI*f);
+      const dustTime=Math.min(f,1-f)*2600;
+      if(dustTime<510) tireSmoke(center,terrain,scale,dustTime+80);
+    }
+    const inflate=state.build.float!=="none"?clamp(Math.min(at-water+4,bank+4-at)/4):0;
+    if(inflate>0) {
+      pose.y-=inflate*(5+Math.sin(state.tick*.045)*2);
+      pose.slope=.035*inflate*Math.sin(state.tick*.038);
+    }
+    if(sunk) {
+      pose.x+=snap(4*unit*sink);
+      pose.y+=snap(50*scale*sink);
+      pose.slope=.45*Math.sin(sink*Math.PI*.7);
+    }
+    if(slip) tireSmoke(center,terrain,scale,age);
+    if(!inflate && !sunk) {
+      ctx.save();
+      ctx.translate(snap(pose.x),state.jump?floorY:snap(pose.y-1));
+      ctx.rotate(state.jump?0:pose.slope);
+      if(state.jump) ctx.globalAlpha=.40;
+      contactShadow(scale);
+      ctx.restore();
+    }
+    if(state.scan && !state.scan.complete && !code) {
+      const lensX=pose.x+snap(35*scale),lensY=pose.y-snap(50*scale);
+      const target=state.scan.target;
+      const tx=target==="gate"?pos(gate)+nose:pos(target==="drop"?drop:marking);
+      const ty=target==="gate"?road-42:road-3;
+      const length=Math.max(1,tx-lensX);
+      for(let i=0;i<length;i++) {
+        const mid=lensY+(ty-lensY)*i/length;
+        box(lensX+i,mid-i*.18,1,1+i*.36,"#49f9fb39");
+        box(lensX+i,mid+i*Math.sin(time/95)*.16,1,1,"#5af9fb");
       }
     }
-    const pose=wheelPose(center-rollBack,scale,x=>road-elevation(at+(x-center)/unit)*unit);
     ctx.save();
-    ctx.translate(snap(pose.x-kick*5),snap(pose.y-1));
+    ctx.translate(snap(pose.x-kick*10*scale),snap(pose.y-1));
     ctx.rotate(pose.slope);
-    contactShadow(scale);
-    ctx.rotate((braking ? .025 : 0)+kick*.125);
+    const pivot=(impact ? 33 : -24)*scale;
+    ctx.translate(pivot,0);
+    ctx.rotate((braking ? .025 : 0)+kick*.15+(slip?.pitch??0));
+    ctx.translate(-pivot,0);
+    if(state.boosting && !code) {
+      for(const offset of state.build.booster==="twin"?[-8,8]:[0]) {
+        nozzleFlame(-63*scale,(-47+offset)*scale,scale,state.tick);
+      }
+    }
     ctx.scale(scale,scale);
     const charge=opening ? 0 : state.charge/RoverSim.batteries[state.build.battery].charge;
-    drawRover(state.build,charge,time,spin,null);
+    drawRover(state.build,charge,time,spin,null,inflate);
     ctx.restore();
-    if(impact && age<760) {
-      for(let i=0;i<14;i++) {
-        const f=age/760;
-        box(center+nose-(i*5%22)*f,floorY-7-((i*9)%27)-f*28+f*f*42,2,2,i%2?"#ffbd23":"#fff9c4");
+    if(struck) {
+      dropZone(pos(drop),state,scale,age);
+      explosion(pos(drop),road-59*scale,scale,age);
+    }
+    channel(pos(water),pos(bank),state.tick,true);
+    if(sunk) spray(pose.x,road,scale,age);
+    if(state.floating && !code) {
+      for(let i=0;i<10;i++) {
+        const t=(state.tick+i*7)%65/65;
+        box(center-(40+27*t)*scale,road-3-32*t*(1-t),3,2,"#d8ffff");
       }
     }
-    if (braking || (age<810 && ["grip","decoy","late-marking"].includes(code))) {
+    if(impact) explosion(center+nose,floorY-24*scale,scale,age);
+    if(braking || (age<810 && code==="decoy")) {
       for(let i=0;i<9;i++) {
         const ageStep=(time/32+i*6)%28;
         box(center-16-ageStep,floorY-3-ageStep*.45-i%3,2+i%3,2,"#e6dcce8f");
@@ -786,5 +1121,5 @@ const Factory = (() => {
     ctx.restore();
     light(center-6,workshopRoad-56,34,"#00cbd710");
   }
-  return {icon,render,artHeight,progressIcons};
+  return {icon,render,artHeight,progressIcons,settleTime};
 })();

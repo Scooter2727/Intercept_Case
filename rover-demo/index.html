@@ -23,7 +23,7 @@
       <div class="track-line">
         <div id="completed"></div>
         <canvas id="marker" width="21" height="13" aria-hidden="true"></canvas>
-        <canvas id="finish-flag" width="14" height="17" aria-hidden="true"></canvas>
+        <canvas id="finish-marker" width="17" height="21" aria-hidden="true"></canvas>
       </div>
     </div>
     <div id="hud" hidden>
@@ -56,9 +56,14 @@
     </section>
     <section id="result" hidden aria-label="Run report">
       <div class="heading"><h2 id="report"></h2><span id="best"></span></div>
-      <strong id="score"></strong>
+      <div id="scoreline"><strong id="score"></strong><span id="run-time"></span></div>
       <h2 id="result-title" tabindex="-1"></h2>
       <p id="result-detail"></p>
+      <section id="records" hidden aria-label="Personal bests for completed runs">
+        <span>Best time<strong id="fastest"></strong></span>
+        <span>Least spent<strong id="cheapest"></strong></span>
+        <span>Most left<strong id="reserve"></strong></span>
+      </section>
       <div id="loadout"></div>
       <div id="run-stats"></div>
       <div class="bottom">
@@ -75,10 +80,10 @@
   <dialog id="collision" aria-labelledby="collision-title" aria-describedby="collision-text">
     <div class="stripes"></div>
     <div class="alert-heading">
-      <canvas id="scanner-icon" aria-hidden="true"></canvas>
-      <h2 id="collision-title">Scanner offline</h2>
+      <canvas id="chip-icon" aria-hidden="true"></canvas>
+      <h2 id="collision-title">No chip installed</h2>
     </div>
-    <p id="collision-text">Your rover needs a scanner to detect the door. Fit an H-Series chip to turn it on.</p>
+    <p id="collision-text">Your rover missed the door. Fit an H-Series chip to spot obstacles and react in time.</p>
     <button id="choose-chip" class="primary" autofocus><i></i>Choose a chip</button>
   </dialog>
 </main>
