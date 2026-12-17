@@ -311,12 +311,12 @@ const Factory = (() => {
   }
 
   function elevation(d) {
-    const {hill,crest,hillEnd,marking,rise,riseEnd}=RoverSim.course;
+    const {hill,crest,hillEnd,curtain,rise,riseEnd}=RoverSim.course;
     if (d < hill) return 0;
     if (d < crest) return (d-hill)*.55;
     if (d < hillEnd) return (hillEnd-d)*.55;
-    if (d < marking) return 0;
-    if (d < rise) return (d-marking)*.36;
+    if (d < curtain) return 0;
+    if (d < rise) return (d-curtain)*.36;
     if (d < riseEnd) return (riseEnd-d)*.36;
     return 0;
   }
@@ -594,7 +594,7 @@ const Factory = (() => {
     box(43,-35,6,2,"#e49017");
     box(50,-57,2,17,"#f8a126");
     if (config.battery) {
-      eye(35,-50,charge>0 && config.chip!=="empty",RoverSim.chips[config.chip].readsPaint,time);
+      eye(35,-50,charge>0 && config.chip!=="empty",RoverSim.chips[config.chip].scan<.5,time);
     } else {
       // The first chassis has a blank front plate where the scanner will mount.
       cut(18,-60,31,24,3,"#39354a");
@@ -750,6 +750,60 @@ const Factory = (() => {
       box(x+4+6*i,top+2,5,1,lift>0?"#b7ffff":"#ffcc90");
     }
     light(x+14,top+4,17+snap(2*Math.cos(time/120)),lift>0?"#40fbda69":"#fb4d3682");
+  }
+
+  // Overlapping PVC strips hang from a fixed rail. Draw the rover between
+  // the two layers so the near strips brush over it as it passes.
+  function stripCurtain(left,top,pitch,unit,center,scale,terrain,state,front) {
+    const width=5*pitch;
+    if(left>ctx.canvas.width+12 || left+width+90<0) return;
+    const signal=state.curtainRecognized?"#55ff9d":state.result?.code==="curtain"?"#ff5542":"#ffbd44";
+    const mid=left+snap(width/2);
+    if(!front) {
+      for(const x of [left+1,left+width-4]) {
+        box(x-1,0,6,top-8,ink);
+        box(x,0,3,top-8,"#485475");
+        box(x,0,1,top-8,"#9398ac");
+      }
+    }
+    for(let i=4;i>=0;i--) {
+      if((i%2===0)!==front) continue;
+      const x=left+i*pitch;
+      const length=terrain(x+pitch/2)-top-4-(i%3);
+      // Contact starts at the bumper and ends at the tail. Each strip
+      // bends independently and swings back once the rover has cleared it.
+      const travel=(center+59*scale-x)/unit;
+      const release=travel-115*scale/unit;
+      const press=clamp(travel/3.8);
+      const sway=release<=0?press:Math.cos(release*.8)*Math.exp(-release*.42);
+      const bend=state.curtainRecognized?sway:0;
+      const flutter=Math.sin(state.tick*.034+i*1.6)*1.6;
+      const rise=snap(Math.abs(bend)*length*(front ? .34 : .5));
+      const end=length-rise;
+      const push=bend*length*(front ? .55 : .76);
+      for(let j=0;j<=end;j++) {
+        const f=j/end;
+        const px=x+snap(f*f*(push+flutter));
+        const py=top+j;
+        const span=pitch+1+Math.ceil(Math.abs(push)*2*f/end);
+        box(px,py,span,1,front?"#34e6e278":"#5392ef96");
+        box(px,py,1,1,"#194977");
+        box(px+1,py,1,1,"#c2ffffdc");
+        box(px+span-2,py,2,1,"#286ca38c");
+        if((j+i*4)%34<4) box(px+2,py,pitch-3,1,"#ccfff68c");
+        if(j===end-2 || j===end) box(px,py,span,1,j===end?"#145381":"#b6fffb");
+      }
+      box(x+1,top,Math.max(2,pitch-2),4,ink);
+      box(x+2,top,Math.max(1,pitch-4),3,"#afb6cd");
+    }
+    if(!front) return;
+    cut(left-6,top-14,width+12,15,3,ink);
+    cut(left-4,top-12,width+8,11,2,"#49587a");
+    box(left-2,top-12,width+4,2,"#9aaac4");
+    for(const x of [left-3,left+width-3]) stripe(x,top-8,6,6);
+    cut(mid-10,top-10,21,8,2,ink);
+    for(let i=-1;i<=1;i++) box(mid+i*6-2,top-8,5,4,signal);
+    light(mid,top-6,18,signal+"68");
   }
 
   function courseMarker(x,y,kind,clearance) {
@@ -974,8 +1028,82 @@ const Factory = (() => {
     }
   }
 
+  // The same minted bolt appears on the track, the price tags and the wallet.
+  function token(x,y,r,spin=1) {
+    ctx.save();
+    ctx.translate(snap(x),snap(y));
+    ctx.scale(r*spin/11,r/11);
+    disc(0,0,11,ink);
+    disc(0,0,10,"#b35312");
+    disc(0,-1,9,"#ffc124");
+    disc(0,-1,7,"#874019");
+    disc(0,0,6,"#ed8c12");
+    box(-4,-9,8,1,"#fffdbb");
+    box(-7,-7,3,2,"#fff6a4");
+    box(-9,-4,2,3,"#ffe980");
+    box(2,7,4,1,"#ffe18c");
+    for(let j=0;j<6;j++) {
+      box(1-snap(j*.7),-6+j,3,1,"#fffdab");
+      box(-snap(j*.7),j,3,1,"#fff477");
+    }
+    box(-3,-1,7,2,"#fffda6");
+    ctx.restore();
+  }
+
+  function tokenIcon(canvas) {
+    const previous=ctx;
+    canvas.width=canvas.height=23;
+    ctx=canvas.getContext("2d");
+    token(11,11,11);
+    ctx=previous;
+  }
+
+  function pickups(state,pos,ground,nose,scale) {
+    if(!state.build.battery) return;
+    const radius=Math.max(8,snap(16*scale));
+    for(let i=state.tokens;i<RoverSim.tokenMarks.length;i++) {
+      const mark=RoverSim.tokenMarks[i];
+      const x=pos(mark)+nose+2;
+      if(x>ctx.canvas.width+radius+10) break;
+      const phase=state.tick*.034+i;
+      const y=ground(mark)-42*scale+Math.sin(phase)*2;
+      glowToken(x,y,radius,phase);
+    }
+  }
+
+  function glowToken(x,y,radius,phase) {
+    light(x,y,radius*2,"#ffb91266");
+    token(x,y,radius,.28+.72*Math.abs(Math.cos(phase)));
+    if(Math.sin(phase*3)>.45) {
+      box(x+radius-4,y-radius+1,7,1,"#fffad7");
+      box(x+radius-1,y-radius-2,1,7,"#fffad7");
+    }
+  }
+
+  function pickupBurst(state,pose,nose) {
+    if(state.pickupTick===null || state.result) return;
+    const t=(state.tick-state.pickupTick)*RoverSim.step/.95;
+    if(t>=1) return;
+    const x=snap(pose.x+nose),y=snap(pose.y-nose*.75-18-34*t);
+    ctx.save();
+    ctx.globalAlpha=clamp((1-t)*4);
+    for(let i=0;i<9;i++) {
+      const angle=tau*i/9;
+      const r=6+23*t;
+      box(x+Math.sin(angle)*r,y+Math.cos(angle)*r,2,2,i%2?"#fff49c":"#ffbc35");
+    }
+    // Pixel +1 rises from the scanner.
+    cut(x-10,y-7,21,14,3,ink);
+    box(x-7,y-1,7,2,"#ffda4a");
+    box(x-5,y-4,2,8,"#ffda4a");
+    box(x+3,y-4,2,8,"#ffda4a");
+    box(x+1,y-3,2,2,"#ffda4a");
+    box(x+1,y+2,6,2,"#ffda4a");
+    ctx.restore();
+  }
+
   function drawRun(width,state,time,available) {
-    const {gate,crest,finish,marking,drop,water,bank}=RoverSim.course;
+    const {gate,crest,finish,curtain,drop,water,bank}=RoverSim.course;
     const at=state.distance;
     const opening=!state.build.battery;
     const unit=opening?Math.min(13,available/32):Math.min(11,Math.max(6,available/32));
@@ -1005,12 +1133,18 @@ const Factory = (() => {
       }
       door(pos(gate)+nose,lift,time);
     }
-    for(let i=0;i<4;i++) {
-      const offset=i*4-6;
-      const stripeY=ground(marking+offset/unit);
-      box(pos(marking)+offset,stripeY-5,3,10,"#fc3e33");
-      box(pos(marking)+offset,stripeY-5,3,2,"#fff597");
+    const terrain=x=>road-elevation(at+(x-center)/unit)*unit;
+    const curtainX=pos(curtain)+nose+3;
+    const curtainTop=road-snap(152*scale);
+    const pitch=Math.max(5,snap(scale*11));
+    const curtainWidth=pitch*5;
+    let scanY;
+    if(state.scan?.target==="curtain" && !state.scan.complete && !code) {
+      const progress=(state.tick-state.scan.start)/(state.scan.end-state.scan.start);
+      const sweep=.5-.5*Math.cos(tau*progress);
+      scanY=curtainTop+6+snap((terrain(curtainX+curtainWidth/2)-curtainTop-17)*sweep);
     }
+    stripCurtain(curtainX,curtainTop,pitch,unit,center,scale,terrain,state,false);
     courseMarker(pos(crest),ground(crest),"checkpoint",7);
     courseMarker(pos(finish)+nose,road,"finish",snap(70*scale)+8);
     if(state.previousBest && state.previousBest!==finish && Math.abs(at-state.previousBest)>5) {
@@ -1018,10 +1152,9 @@ const Factory = (() => {
     }
     dropZone(pos(drop),state,scale,age);
     const spin=at*1.42+(slip?.spin??0);
-    const braking=state.gateOpen&&at<gate+2;
+    const braking=state.gateOpen && state.build.chip!=="pro" && at<gate+2;
     const impact=isCrash(code);
     const kick=impact ? Math.sin(Math.PI*clamp(age/340)) : 0;
-    const terrain=x=>road-elevation(at+(x-center)/unit)*unit;
     const pose=wheelPose(center+shift,scale,terrain);
     // A spring launch follows a parabola between the two flat landing pads.
     if(state.jump) {
@@ -1044,7 +1177,7 @@ const Factory = (() => {
       pose.slope=.45*Math.sin(sink*Math.PI*.7);
     }
     if(slip) tireSmoke(center,terrain,scale,age);
-    if(!inflate && !sunk) {
+    if(!inflate && !sunk && !state.jump?.rocket) {
       ctx.save();
       ctx.translate(snap(pose.x),state.jump?floorY:snap(pose.y-1));
       ctx.rotate(state.jump?0:pose.slope);
@@ -1055,13 +1188,13 @@ const Factory = (() => {
     if(state.scan && !state.scan.complete && !code) {
       const lensX=pose.x+snap(35*scale),lensY=pose.y-snap(50*scale);
       const target=state.scan.target;
-      const tx=target==="gate"?pos(gate)+nose:pos(target==="drop"?drop:marking);
-      const ty=target==="gate"?road-42:road-3;
+      const tx=target==="gate"?pos(gate)+nose:target==="drop"?pos(drop):curtainX;
+      const ty=target==="gate"?road-42:target==="curtain"?scanY:road-3;
       const length=Math.max(1,tx-lensX);
       for(let i=0;i<length;i++) {
         const mid=lensY+(ty-lensY)*i/length;
         box(lensX+i,mid-i*.18,1,1+i*.36,"#49f9fb39");
-        box(lensX+i,mid+i*Math.sin(time/95)*.16,1,1,"#5af9fb");
+        box(lensX+i,mid+(target==="curtain"?0:i*Math.sin(time/95)*.16),1,1,"#5af9fb");
       }
     }
     ctx.save();
@@ -1080,6 +1213,13 @@ const Factory = (() => {
     const charge=opening ? 0 : state.charge/RoverSim.batteries[state.build.battery].charge;
     drawRover(state.build,charge,time,spin,null,inflate);
     ctx.restore();
+    stripCurtain(curtainX,curtainTop,pitch,unit,center,scale,terrain,state,true);
+    if(scanY!==undefined) {
+      box(curtainX-2,scanY-2,curtainWidth+4,5,"#6cffff68");
+      box(curtainX-2,scanY,curtainWidth+4,1,"#f0ffff");
+    }
+    pickups(state,pos,ground,nose,scale);
+    pickupBurst(state,pose,nose);
     if(struck) {
       dropZone(pos(drop),state,scale,age);
       explosion(pos(drop),road-59*scale,scale,age);
@@ -1093,7 +1233,7 @@ const Factory = (() => {
       }
     }
     if(impact) explosion(center+nose,floorY-24*scale,scale,age);
-    if(braking || (age<810 && code==="decoy")) {
+    if(braking || (age<810 && code==="curtain")) {
       for(let i=0;i<9;i++) {
         const ageStep=(time/32+i*6)%28;
         box(center-16-ageStep,floorY-3-ageStep*.45-i%3,2+i%3,2,"#e6dcce8f");
@@ -1121,5 +1261,20 @@ const Factory = (() => {
     ctx.restore();
     light(center-6,workshopRoad-56,34,"#00cbd710");
   }
-  return {icon,render,artHeight,progressIcons,settleTime};
+  const displayRover={chip:"core",battery:"extended",tires:"grip",booster:"twin",float:"none"};
+  function showcase(canvas,x,y,zoom,time) {
+    const previous=ctx;
+    ctx=canvas.getContext("2d");
+    ctx.save();
+    ctx.imageSmoothingEnabled=false;
+    ctx.translate(x,y);
+    contactShadow(zoom);
+    ctx.scale(zoom,zoom);
+    for(const offset of [-8,8]) nozzleFlame(-62,-47+offset,.88,time/10);
+    drawRover(displayRover,1,time,time*.005,null,0);
+    light(36,-50,27,"#03faff4d");
+    ctx.restore();
+    ctx=previous;
+  }
+  return {icon,tokenIcon,render,artHeight,progressIcons,settleTime,showcase};
 })();

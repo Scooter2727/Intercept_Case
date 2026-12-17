@@ -7,18 +7,31 @@
   <link rel="stylesheet" href="workshop.css">
   <script src="simulation.js" defer></script>
   <script src="factory.js" defer></script>
+  <script src="intro.js" defer></script>
   <script src="game.js" defer></script>
 </head>
 <body>
-<main id="game" data-view="run" data-opening>
+<main id="game" data-view="title" data-opening>
   <section id="course" aria-label="Factory test track">
     <canvas id="track" aria-label="Autonomous rover on the factory test track"></canvas>
+    <section id="title-screen" aria-label="Rover Run">
+      <div id="title-copy">
+        <div id="studio"><canvas id="studio-icon" aria-hidden="true"></canvas>Halden Microsystems</div>
+        <canvas id="wordmark" role="img" aria-label="Rover Run"></canvas>
+        <p>Collect tokens. Upgrade. Reach 150 m.</p>
+      </div>
+      <div id="title-actions">
+        <button class="primary" id="start"><i></i><span id="start-label">Start run</span></button>
+        <button id="quick-build">Skip to workshop <span aria-hidden="true">››</span></button>
+        <button id="new-game" hidden>New game</button>
+      </div>
+    </section>
     <header>
       <h1>Rover Run</h1>
       <span class="brand">Halden Microsystems</span>
     </header>
     <div id="callout" aria-hidden="true" hidden>Empty socket</div>
-    <div id="progress" role="progressbar" aria-label="Course completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div id="progress" role="progressbar" aria-label="Course completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
       <span id="percent">0%</span>
       <div class="track-line">
         <div id="completed"></div>
@@ -28,6 +41,7 @@
     </div>
     <div id="hud" hidden>
       <span id="distance"></span>
+      <span class="token-count"><canvas class="coin" aria-hidden="true"></canvas><span id="bank"></span></span>
       <span id="charge"></span>
       <span id="powerBar" class="bars"></span>
     </div>
@@ -35,6 +49,18 @@
     <div id="status" hidden></div>
     <button id="speed" hidden><span id="rate">1×</span></button>
     <button id="abort" hidden>Workshop</button>
+    <button id="help" hidden aria-label="Replay Pip's workshop tour"><canvas width="52" height="48" aria-hidden="true"></canvas>Help</button>
+    <section id="guide" hidden aria-label="Workshop tour">
+      <canvas id="pip" width="52" height="48" aria-hidden="true"></canvas>
+      <div class="guide-copy" aria-live="polite" aria-atomic="true">
+        <div class="guide-heading"><strong>Pip</strong><span id="lesson"></span><span id="step-count"></span></div>
+        <p id="instruction"></p>
+      </div>
+      <div class="guide-actions">
+        <button id="next-step">Next</button>
+        <button id="skip-tour">Skip tour</button>
+      </div>
+    </section>
   </section>
   <aside class="frame" id="console">
     <div class="stripes"></div>
@@ -47,9 +73,9 @@
       <p id="feedback" role="status"></p>
       <div id="choices" role="group" aria-labelledby="part-title"></div>
       <div class="bottom">
-        <div class="wallet">
-          <div id="credits" aria-live="polite"></div>
-          <div id="budgetBar" class="bars" aria-hidden="true"></div>
+        <div class="wallet" aria-live="polite">
+          <canvas class="coin" aria-hidden="true"></canvas>
+          <span id="wallet-balance"></span>
         </div>
         <button id="run" class="primary" aria-label="Run rover"><i></i> Run</button>
       </div>
@@ -60,9 +86,9 @@
       <h2 id="result-title" tabindex="-1"></h2>
       <p id="result-detail"></p>
       <section id="records" hidden aria-label="Personal bests for completed runs">
-        <span>Best time<strong id="fastest"></strong></span>
-        <span>Least spent<strong id="cheapest"></strong></span>
-        <span>Most left<strong id="reserve"></strong></span>
+        <button data-record="fastest">Best time<strong id="fastest"></strong></button>
+        <button data-record="cheapest">Lowest cost<strong id="cheapest"></strong></button>
+        <button data-record="reserve">Best charge<strong id="reserve"></strong></button>
       </section>
       <div id="loadout"></div>
       <div id="run-stats"></div>
@@ -80,11 +106,20 @@
   <dialog id="collision" aria-labelledby="collision-title" aria-describedby="collision-text">
     <div class="stripes"></div>
     <div class="alert-heading">
-      <canvas id="chip-icon" aria-hidden="true"></canvas>
-      <h2 id="collision-title">No chip installed</h2>
+      <canvas id="pip-intro" width="52" height="48" aria-hidden="true"></canvas>
+      <div><span>Pip / Workshop mechanic</span><h2 id="collision-title">No chip installed</h2></div>
     </div>
-    <p id="collision-text">Your rover missed the door. Fit an H-Series chip to spot obstacles and react in time.</p>
-    <button id="choose-chip" class="primary" autofocus><i></i>Choose a chip</button>
+    <p id="collision-text">Ouch! Your rover needs a scanner to spot the door. You’ve got 3 tokens, just enough for the H1 chip.</p>
+    <button id="choose-chip" class="primary" autofocus><i></i>Open workshop</button>
+    <button id="skip-intro">Skip tour</button>
+  </dialog>
+  <dialog id="reset-game" aria-labelledby="reset-title">
+    <h2 id="reset-title">Start over?</h2>
+    <p>This clears your tokens, parts and records on this device. You’ll start with 3 tokens.</p>
+    <form method="dialog">
+      <button value="cancel" autofocus>Keep progress</button>
+      <button value="reset">Start over</button>
+    </form>
   </dialog>
 </main>
 </body>
