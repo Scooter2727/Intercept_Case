@@ -84,7 +84,7 @@ h1 {
   width: fit-content;
   gap: .26em;
   text-transform: uppercase;
-  color: #d3e5fc;
+  color: #fffbea;
   font-size: .285em;
   line-height: .95;
   margin: 0 0 .6em .05em;
@@ -93,7 +93,7 @@ h1 {
   letter-spacing: .04em;
 }
 .brand canvas { width: 1.45em; }
-.brand strong { color: #7cfcff; font-size: 1.36em; }
+.brand strong { color: #ffcc3f; font-size: 1.36em; text-shadow: 0 .075em #c65116, 0 .14em var(--ink); }
 #callout {
   position: absolute;
   top: 13%;
@@ -559,7 +559,7 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
   grid-template-columns: 25fr 22fr 29fr 23fr;
   min-height: 0;
   gap: 1.05cqw;
-  --comparison-rows: 28fr 16fr 12fr 12fr 10fr 12fr 10fr;
+  --comparison-rows: 31fr repeat(3,15fr) 12fr 12fr;
 }
 #choices[data-field=chip] + .bottom { flex-shrink: 0; }
 #choices[data-field=chip] .chip-labels, .part[data-field=chip] {
@@ -595,35 +595,34 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
 .chip-labels > span:first-child { align-items: end; padding-bottom: .5em; }
 .part[data-field=chip] { background: #292940; }
 .part[data-key=core] {
-  background: #182f47;
-  box-shadow: inset 0 2px #346582, inset 0 -2px #142338;
-  border-color: #30728a;
+  background: #36263a;
+  box-shadow: inset 0 2px #69422e, inset 0 -2px #281b29;
+  border-color: #a2612c;
 }
 .part[data-field=chip][aria-pressed=true] {
   border-color: var(--cyan);
   background: #193850;
   box-shadow: inset 0 2px #26758e;
 }
-.processor { flex-direction: column; gap: .12em; }
+#slots button[data-equipped=core][aria-pressed=true], .part[data-key=core][aria-pressed=true] {
+  border-color: var(--gold);
+  background: #432b2c;
+  box-shadow: inset 0 2px #a4511c;
+}
+.processor { flex-direction: column; gap: .15em; }
 .processor strong { font-size: 1.19em; }
-.processor .maker { font-size: .88em; text-transform: uppercase; letter-spacing: .12em; color: #60f7ff; }
-.processor canvas { width: min(13cqw,7.5cqh); height: min(13cqw,7.5cqh); }
-.part[data-key=core] .processor canvas { height: min(12cqw,6.7cqh); }
-.rating { flex-direction: column; gap: .22em; }
-.rating small { color: #dddff2; font-size: .87em; }
+.processor .maker { font-size: .94em; text-transform: uppercase; letter-spacing: .12em; color: #ffcc3f; text-shadow: 0 .07em #aa4517; }
+.processor canvas { width: min(14cqw,7.6cqh); height: min(14cqw,7.6cqh); }
 .segments { display: flex; gap: .19em; }
-.segments span { width: .7em; height: .7em; background: #0b0c1e; box-shadow: 0 1px #525071; }
+.segments span { width: .81em; height: .81em; background: #0b0c1e; box-shadow: 0 1px #525071; }
 .segments .filled { background: #60ee9d; box-shadow: inset 0 .1em #c2ffcf, inset 0 -.14em #1caa71, 0 1px #0d1a29; }
 .part[data-field=chip] > .part-cost { font-size: 1.14em; }
-.specialty { font-size: min(.99em,4.26cqw); text-wrap: balance; color: #fff2db; }
 .part[data-field=chip] .price { font-size: .98em; gap: .28em; background: #151628; border: none; }
 .part[data-field=chip][data-over=false] .price { color: #171321; background: #ffc455; box-shadow: inset 0 2px #ffedaf, inset 0 -2px #ae6024; }
 .part[data-field=chip][aria-pressed=true] .price { color: #081423; background: var(--cyan); box-shadow: none; }
-@container (max-aspect-ratio: 2/3) {
-  .processor canvas, .part[data-key=core] .processor canvas { width: 14cqw; height: 14cqw; }
-}
+.part[data-key=core][aria-pressed=true] .price { color: #fff3a9; background: #281927; border-top: 2px solid #e49234; }
 @container (min-aspect-ratio: 3/4) {
-  .processor canvas, .part[data-key=core] .processor canvas { width: 6.1cqh; height: 6.1cqh; }
+  .processor canvas { width: 6.6cqh; height: 6.6cqh; }
   .processor { gap: 0; }
   .processor strong { font-size: 1.08em; }
   .processor .maker { font-size: .8em; }
@@ -655,6 +654,185 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
     font-size: 15px;
     line-height: 1;
   }
+}
+
+/* Workshop actions and track tools */
+#game[data-guide] .track-action { display: none; }
+.track-action {
+  position: absolute;
+  bottom: 3.5%;
+  display: flex;
+  gap: .4em;
+  align-items: center;
+  justify-content: center;
+  padding: .3em .55em;
+  min-height: 40px;
+  font-size: clamp(17px,min(2.4vw,3.35svh),32px);
+  line-height: 1;
+  color: var(--paper);
+  border: 2px solid #8a8ba5;
+  box-shadow: 0 0 0 2px var(--ink), 0 4px 0 2px #090914a8;
+  background: #14132b;
+}
+#preview-track { right: calc(100% - var(--stage-width) + 2.3%); }
+#preview-track svg { color: var(--cyan); width: 1em; }
+#share-best { left: 2.25%; color: var(--gold); }
+#share-score {
+  width: 45%;
+  height: max(42px,8.1cqh);
+  font-size: 1.46em;
+  line-height: 1;
+  color: var(--cyan);
+  border: var(--edge-size) solid #585e7a;
+}
+#result-detail.first-finish { color: var(--gold); margin-top: .2em; }
+#result:has(.first-finish) #run-stats { margin: .32em 0; }
+.tool-panel {
+  --edge-size: 2px;
+  width: min(94vw,109svh,860px);
+  max-width: 95vw;
+  max-height: 95svh;
+  overscroll-behavior: contain;
+  padding: .72em;
+  background: var(--deep);
+  color: var(--paper);
+  border: 3px solid #747491;
+  box-shadow: 0 0 0 3px var(--ink), .3em .32em var(--ink);
+  font: clamp(17px,min(3.4svh,3.8vw),28px)/1 var(--heading);
+}
+.tool-panel::backdrop { background: #040618c9; }
+.tool-panel .stripes {
+  height: .32em;
+  margin: 0 0 .45em;
+  background: repeating-linear-gradient(-45deg,#ffad21 0 .65em,#0e0c19 .65em 1.3em);
+}
+.tool-heading, .tool-footer, .scrubber, #share-actions {
+  display: flex;
+  align-items: center;
+  gap: .52em;
+}
+.tool-heading { margin-bottom: .48em; }
+.tool-heading h2 { font-size: 1.52em; margin-right: auto; }
+.tool-heading span { color: var(--gold); font-variant-numeric: tabular-nums; }
+.tool-panel button:not(.primary), #save-card {
+  min-height: max(40px,1.8em);
+  padding: .18em .45em;
+  border: 2px solid #585e7a;
+  background: #292942;
+  box-shadow: inset 0 -3px #18182e;
+  line-height: 1;
+  color: var(--paper);
+  text-decoration: none;
+}
+.tool-panel .primary { height: auto; min-height: max(42px,2.05em); width: 100%; font-size: 1.12em; padding: .3em .64em .4em; }
+.tool-heading form button { min-width: max(40px,1.8em); }
+#game .tool-panel button:not(.primary):hover, #save-card:hover, #game .track-action:hover,
+#share-score:hover, #game #landmarks button[aria-pressed=true] {
+  background: #173a4e;
+  border-color: var(--cyan);
+}
+#scout-view { position: relative; border: 3px solid var(--ink); }
+#scout {
+  width: 100%;
+  height: min(39vw,42svh,350px);
+  touch-action: none;
+  cursor: grab;
+}
+#scout:active { cursor: grabbing; }
+#scout-name {
+  pointer-events: none;
+  position: absolute;
+  top: .45em;
+  left: .45em;
+  background: #090c20eb;
+  color: var(--cyan);
+  border-left: .18em solid var(--cyan);
+  padding: .17em .46em .23em;
+}
+.scrubber { margin: .42em 0; }
+#flyover { min-width: 4em; color: var(--gold); }
+#seek {
+  flex: 1;
+  min-width: 0;
+  height: max(38px,1.6em);
+  margin: 0 .45em;
+  appearance: none;
+  background: linear-gradient(to right,var(--cyan) var(--progress),#494963 var(--progress)) center / 100% .36em no-repeat;
+  cursor: pointer;
+  font: inherit;
+}
+#seek::-webkit-slider-thumb {
+  appearance: none;
+  width: .84em;
+  height: 1.15em;
+  border: 2px solid #080818;
+  background: var(--gold);
+  box-shadow: inset 0 3px #fff2b4,inset 0 -4px #cd700e;
+}
+#seek::-moz-range-thumb { width: .78em; height: 1.05em; border-radius: 0; border: 2px solid var(--ink); background: var(--gold); }
+#seek::-moz-range-track { background: transparent; }
+#landmarks { display: grid; gap: .3em; grid-template-columns: repeat(6,1fr); }
+#game #landmarks button { font-size: .98em; padding: .25em .1em .36em; }
+#landmarks span { display: block; margin-top: .1em; font-size: .85em; color: var(--gold); }
+.tool-footer { justify-content: space-between; margin-top: .65em; }
+.tool-footer form { flex: none; }
+.tool-footer span, #share-status { color: #c9cee6; font-size: .9em; }
+#share-dialog { width: min(94vw,97svh,760px); }
+#scorecard { width: 100%; }
+#challenge {
+  display: block;
+  width: 100%;
+  margin: .54em 0;
+  resize: none;
+  font: .95em/1.05 var(--heading);
+  padding: .4em;
+  border: 2px solid #535473;
+  color: var(--paper);
+  background: var(--ink);
+}
+#share-actions > * { flex: 1 1 auto; width: auto; font-size: 1em; min-height: max(44px,2.1em); }
+#save-card { display: grid; place-items: center; text-align: center; }
+#share-status { margin-top: .56em; }
+@media (max-aspect-ratio: 6/5), (max-width: 710px) and (min-height: 520px) {
+  .track-action { bottom: 2.8%; padding: .26em .44em; min-height: 36px; font-size: clamp(16px,4.6vw,23px); }
+  #share-score { font-size: 1.4em; }
+  #result:has(.first-finish) #score { font-size: 4.3em; }
+  #result:has(.first-finish) .bottom { flex-shrink: 0; margin-top: .25em; }
+  #result:has(.first-finish) #loadout div { padding-block: .22em; }
+}
+@media (max-width: 560px) {
+  .tool-panel { font-size: clamp(16px,4.8vw,23px); padding: .6em; }
+  #landmarks { grid-template-columns: repeat(3,1fr); }
+  #scout { height: min(54vw,38svh); }
+  #share-actions { gap: .28em; }
+  #game #share-actions > * { padding-inline: .26em; }
+  .tool-heading { gap: .32em; }
+  .tool-heading h2 { font-size: 1.36em; }
+  .tool-footer span { max-width: 9em; }
+}
+@media (min-height: 520px) and (max-height: 615px) {
+  #share-dialog { width: min(94vw,90svh); }
+}
+@media (max-height: 519px) and (min-aspect-ratio: 6/5) {
+  #result:has(.first-finish) #score { font-size: 3.7em; }
+  #preview-track svg { display: none; }
+  .tool-panel { padding: .45em; width: min(92vw,138svh); }
+  .tool-panel .stripes, .tool-footer span { display: none; }
+  .tool-heading { margin-bottom: .2em; }
+  #scout { height: 38svh; }
+  .tool-footer { margin-top: .3em; justify-content: end; }
+  .scrubber { margin: .2em 0; }
+  #share-dialog { width: min(94vw,180svh); }
+  #share-dialog[open] { display: grid; align-items: center; grid-template-columns: 53% 1fr; gap: .38em .65em; }
+  #share-dialog .tool-heading, #share-status { grid-column: 1/-1; margin: 0; }
+  #scorecard { grid-row: 2/4; }
+  #challenge { height: 100%; margin: 0; }
+  #share-actions { flex-wrap: wrap; gap: .25em; }
+  #share-actions > * { min-height: 36px; }
+}
+@media (max-height: 370px) and (min-aspect-ratio: 6/5) {
+  .tool-footer { display: none; }
+  #share-score { min-height: 34px; height: 8cqh; }
 }
 /* Jersey10
 Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jersey)
@@ -851,6 +1029,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 
 
+
+
 </head>
 <body>
 <main id="game" data-view="title" data-opening>
@@ -860,7 +1040,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div id="title-copy">
         <div id="studio" class="brand"><canvas aria-hidden="true"></canvas><strong>Halden</strong> Microsystems’s</div>
         <canvas id="wordmark" role="img" aria-label="Rover Run"></canvas>
-        <p>Build a rover. Reach 150 m on one charge.</p>
+        <p id="mission">Build a rover. Reach 150 m on one charge.</p>
       </div>
       <div id="title-actions">
         <button class="primary" id="start"><i></i><span id="start-label">Start run</span></button>
@@ -887,6 +1067,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <span id="powerBar" class="bars"></span>
     </div>
     <div id="record" hidden></div>
+    <button class="track-action" id="share-best" aria-haspopup="dialog" hidden>Share score</button>
+    <button class="track-action" id="preview-track" aria-haspopup="dialog" hidden>
+      <svg aria-hidden="true" viewBox="0 0 17 13" fill="currentColor"><path d="M0 4h2V2h3V0h7v2h3v2h2v5h-2v2h-3v2H5v-2H2V9H0zm2 1v3h2v2h9V8h2V5h-2V3H4v2z" fill-rule="evenodd"/><path d="M6 4h5v5H6z"/></svg>
+      Preview track
+    </button>
     <div id="status" hidden></div>
     <button id="speed" hidden><span id="rate">1×</span></button>
     <button id="abort" hidden>Workshop</button>
@@ -935,6 +1120,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div id="run-stats"></div>
       <div class="bottom">
         <button id="finish">Finish</button>
+        <button id="share-score" aria-haspopup="dialog" hidden>Share score</button>
         <button class="primary" id="edit">Try again</button>
       </div>
     </section>
@@ -944,6 +1130,42 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <button id="return">Back to workshop</button>
     </section>
   </aside>
+  <dialog class="tool-panel" id="preview-dialog" aria-labelledby="preview-title">
+    <div class="stripes"></div>
+    <div class="tool-heading">
+      <h2 id="preview-title">Track preview</h2>
+      <span id="scout-distance"></span>
+      <form method="dialog"><button aria-label="Close track preview" autofocus>×</button></form>
+    </div>
+    <div id="scout-view">
+      <canvas id="scout" aria-label="View of the track at the selected distance"></canvas>
+      <span id="scout-name"></span>
+    </div>
+    <div class="scrubber">
+      <button id="flyover">Play</button>
+      <input id="seek" type="range" min="0" step="0.5" value="0" aria-label="Preview distance in metres">
+    </div>
+    <div id="landmarks" role="group" aria-label="Jump to an obstacle"></div>
+    <div class="tool-footer">
+      <span>Previewing is free. Only runs count.</span>
+      <form method="dialog"><button class="primary">Back to workshop</button></form>
+    </div>
+  </dialog>
+  <dialog class="tool-panel" id="share-dialog" aria-labelledby="share-title">
+    <div class="stripes"></div>
+    <div class="tool-heading">
+      <h2 id="share-title">Challenge a friend</h2>
+      <form method="dialog"><button aria-label="Close scorecard" autofocus>×</button></form>
+    </div>
+    <canvas id="scorecard" width="900" height="480" role="img"></canvas>
+    <textarea id="challenge" aria-label="Challenge message" readonly rows="3"></textarea>
+    <div id="share-actions">
+      <button id="send-score" class="primary">Share</button>
+      <button id="copy-score">Copy challenge</button>
+      <a id="save-card" download="rover-run-score.png">Save PNG</a>
+    </div>
+    <p id="share-status" role="status"></p>
+  </dialog>
   <dialog id="collision" aria-labelledby="collision-title" aria-describedby="collision-text">
     <div class="stripes"></div>
     <div class="alert-heading">
@@ -1558,20 +1780,20 @@ const Factory = (() => {
     }
   }
 
-  // Shared 16-pixel Halden mark for the title, HUD and H2 package.
+  // The RUN lettering and Halden marks share the same four pixel shades.
+  const runPalette=["#fff3a9","#ffcc3f","#ffa51c","#ff7619"];
   function haldenMark(x,y) {
+    const [shine,gold,amber,orange]=runPalette;
     for(const dx of [0,11]) {
-      box(x+dx,y+2,5,12,"#0777be");
-      box(x+dx,y+1,5,11,"#34ebff");
-      box(x+dx,y,5,2,"#c7ffff");
-      box(x+dx,y+10,5,2,"#1cc6f8");
+      box(x+dx,y+2,5,12,orange);
+      box(x+dx,y+1,5,10,gold);
+      box(x+dx,y,5,2,shine);
+      box(x+dx,y+8,5,4,amber);
     }
-    box(x+4,y+6,8,4,"#007aca");
-    box(x+4,y+5,8,3,"#34ebff");
-    box(x+6,y+4,4,5,"#e7ffff");
-    box(x+7,y+5,2,3,"#30e2f4");
-    box(x,y+12,3,2,"#20acdf");
-    box(x+13,y+12,3,2,"#20acdf");
+    box(x+4,y+6,8,4,orange);
+    box(x+4,y+5,8,3,gold);
+    box(x+6,y+4,4,5,shine);
+    box(x+7,y+5,2,3,amber);
   }
   function brandIcon(canvas) {
     const prior=ctx;
@@ -1606,7 +1828,7 @@ const Factory = (() => {
     }
     const [face,edgeLight,tint]={
       lite:["#162f31","#b0f5b0","#89e483"],
-      core:["#0a1c3d","#68f9ff","#45f4ff"],
+      core:["#251528",runPalette[1]],
       pro:["#291b46","#dfbfff","#d2a3ff"]
     }[key];
     box(x+1,y+1,size-2,size-2,edgeLight);
@@ -1664,13 +1886,14 @@ const Factory = (() => {
       }
     }
     if(highlight) {
+      const frame=key==="core"?runPalette[1]:"#34faff";
       for (let sx of [-1,1]) for (let sy of [-1,1]) {
         const x=sx*19, y=-48+sy*19;
-        line(x,y,x-sx*7,y,2,"#34faff");
-        line(x,y,x,y-sy*7,2,"#34faff");
-        box(x,y,1,1,"#aaffff");
+        line(x,y,x-sx*7,y,2,frame);
+        line(x,y,x,y-sy*7,2,frame);
+        box(x,y,1,1,key==="core"?runPalette[0]:"#aaffff");
       }
-      light(0,-48,28,"#0ce1ec26");
+      light(0,-48,28,key==="core"?"#ff921822":"#0ce1ec26");
       if(key==="empty") box(-12,-59+Math.floor(time/100)%24,25,1,"#8ffaff54");
     }
   }
@@ -2308,6 +2531,42 @@ const Factory = (() => {
     }
   }
 
+  // A camera pass over the same scenery, independent of the live simulation.
+  function preview(canvas,distance,build) {
+    const previous=ctx;
+    ctx=canvas.getContext("2d");
+    ctx.imageSmoothingEnabled=false;
+    const {gate,crest,finish,curtain,drop,water,bank}=RoverSim.course;
+    const width=canvas.width;
+    const unit=Math.min(12,width/35);
+    const lead=Math.min(width*.24,gate*unit*.7);
+    const center=width*.5-lead*(1-clamp(distance/gate));
+    const shift=snap(distance*unit-lead*clamp(distance/gate));
+    const pos=d=>snap(center+(d-distance)*unit);
+    const terrain=x=>road-elevation(distance+(x-center)/unit)*unit;
+    const scene={tick:0};
+    drawWall(width,snap(shift*.39),wallHeight);
+    drawTrack(width,shift,x=>snap(terrain(x))-(road-wallHeight));
+    channel(pos(water),pos(bank),scene.tick,false);
+    if(pos(0)>-60) {
+      ctx.save();
+      ctx.translate(pos(0),road);
+      contactShadow(.74);
+      ctx.scale(.74,.74);
+      drawRover(build,1,0,0,null);
+      ctx.restore();
+    }
+    if(pos(gate)>-40 && pos(gate)<width+12) door(pos(gate),0,0);
+    courseMarker(pos(crest),snap(terrain(pos(crest))),"checkpoint",7);
+    for(const front of [false,true]) {
+      stripCurtain(pos(curtain),road-114,8,unit,-200,.75,terrain,scene,front);
+    }
+    dropZone(pos(drop),scene,.75,0);
+    channel(pos(water),pos(bank),scene.tick,true);
+    finishGate(pos(finish),width,false);
+    ctx=previous;
+  }
+
   function drawRun(width,state,time,available) {
     const {gate,crest,finish,curtain,drop,water,bank}=RoverSim.course;
     const at=state.distance;
@@ -2488,7 +2747,7 @@ const Factory = (() => {
     ctx.restore();
     ctx=previous;
   }
-  return {icon,brandIcon,render,artHeight,progressIcons,settleTime,showcase};
+  return {icon,brandIcon,runPalette,render,preview,artHeight,progressIcons,settleTime,showcase};
 })();
 </script>
 <script>
@@ -2544,7 +2803,7 @@ const Intro = (() => {
     for(const [x,y] of blocks) rect(x-3,y-3,10,13,ink);
     for(const [x,y,row] of blocks) rect(x+1,y+3,4,4,row?"#9d3718":"#594472");
     for(const [x,y,row,j] of blocks) {
-      const colors=row?["#fff3a9","#ffcc3f","#ffa51c","#ff7619"]:["#ffffff","#fffbea","#ffdf92","#ffbd55"];
+      const colors=row?Factory.runPalette:["#ffffff","#fffbea","#ffdf92","#ffbd55"];
       rect(x,y,4,3,colors[j===0?0:j<5?1:j<8?2:3]);
     }
   }
@@ -2603,7 +2862,12 @@ const Intro = (() => {
     rect(6,15,40,3,"#ef781a");
     rect(7,15,37,1,"#ffec84");
     panel(20,7,12,12,2,ink);
-    rect(23,10,2,6,cyan);rect(27,10,2,6,cyan);rect(25,12,2,2,cyan);
+    for(const x of [23,27]) {
+      rect(x,10,2,6,Factory.runPalette[1]);
+      rect(x,10,2,1,Factory.runPalette[0]);
+      rect(x,15,2,1,Factory.runPalette[3]);
+    }
+    rect(25,12,2,2,Factory.runPalette[1]);
     rect(40,30,3,7,ink);rect(35,35,7,2,ink);
     panel(32,34,6,4,1,ink);rect(33,35,3,1,cyan);
     g.restore();
@@ -2729,6 +2993,240 @@ const Intro = (() => {
 </script>
 <script>
 "use strict";
+const TrackPreview=(()=>{
+  const panel=document.getElementById("preview-dialog");
+  const canvas=document.getElementById("scout");
+  const range=document.getElementById("seek");
+  const play=document.getElementById("flyover");
+  const readout=document.getElementById("scout-distance");
+  const label=document.getElementById("scout-name");
+  const {gate,hill,curtain,drop,water,finish}=RoverSim.course;
+  const stops=[
+    {name:"Door",at:gate,description:"Security door"},
+    {name:"Ramp",at:hill,description:"Steep climb"},
+    {name:"Curtain",at:curtain,description:"Strip curtain"},
+    {name:"Crate",at:drop,description:"Falling crate"},
+    {name:"Water",at:water,description:"Water crossing"},
+    {name:"Finish",at:finish,description:"Finish line"}
+  ];
+  let distance=0,frame=0,lastTime=0,rover;
+  range.max=finish;
+  for(const stop of stops) {
+    const button=document.createElement("button");
+    const metres=document.createElement("span");
+    button.textContent=stop.name;
+    metres.textContent=stop.at+" m";
+    button.append(metres);
+    button.onclick=()=>seek(stop.at);
+    document.getElementById("landmarks").append(button);
+    stop.button=button;
+  }
+
+  function draw() {
+    Factory.preview(canvas,distance,rover);
+    const metres=Math.round(distance*2)/2;
+    readout.textContent=metres+" / "+finish+" m";
+    range.value=metres;
+    range.style.setProperty("--progress",100*distance/finish+"%");
+    const nearest=stops.reduce((a,b)=>Math.abs(a.at-distance)<=Math.abs(b.at-distance)?a:b);
+    const start=distance<gate/2;
+    label.textContent=start?"Start":nearest.description;
+    for(const stop of stops) stop.button.setAttribute("aria-pressed",!start && stop===nearest);
+  }
+  function resize() {
+    if(!panel.open || !canvas.clientHeight) return;
+    canvas.height=Factory.artHeight;
+    canvas.width=Math.round(canvas.height*canvas.clientWidth/canvas.clientHeight);
+    draw();
+  }
+  function pause() {
+    cancelAnimationFrame(frame);
+    frame=0;
+    play.textContent=distance>=finish?"Replay":"Play";
+  }
+  function seek(value) {
+    distance=Math.max(0,Math.min(finish,value));
+    pause();
+    draw();
+  }
+  function advance(now) {
+    distance=Math.min(finish,distance+Math.min(80,now-lastTime)*.013);
+    lastTime=now;
+    draw();
+    if(distance>=finish) pause();
+    else frame=requestAnimationFrame(advance);
+  }
+  play.onclick=()=>{
+    if(frame) return pause();
+    if(distance>=finish) distance=0;
+    play.textContent="Pause";
+    lastTime=performance.now();
+    frame=requestAnimationFrame(advance);
+  };
+  range.oninput=()=>seek(range.valueAsNumber);
+  range.onpointerdown=pause;
+  let drag;
+  canvas.onpointerdown=event=>{
+    if(!event.isPrimary || event.button!==0) return;
+    pause();
+    canvas.setPointerCapture(event.pointerId);
+    drag={x:event.clientX,at:distance};
+  };
+  canvas.onpointermove=event=>{
+    if(!drag || !canvas.hasPointerCapture(event.pointerId)) return;
+    const pixelsPerMetre=Math.min(12,canvas.width/35)*canvas.clientWidth/canvas.width;
+    seek(drag.at+(drag.x-event.clientX)/pixelsPerMetre);
+  };
+  canvas.onlostpointercapture=()=>{drag=null;};
+  panel.onclose=pause;
+  new ResizeObserver(resize).observe(canvas);
+  return {
+    open(build) {
+      rover=build;
+      distance=0;
+      pause();
+      panel.showModal();
+      resize();
+    }
+  };
+})();
+</script>
+<script>
+"use strict";
+const RoverShare=(()=>{
+  const panel=document.getElementById("share-dialog");
+  const card=document.getElementById("scorecard");
+  const message=document.getElementById("challenge");
+  const status=document.getElementById("share-status");
+  const send=document.getElementById("send-score");
+  const copy=document.getElementById("copy-score");
+  const finish=RoverSim.course.finish;
+  const title="Halden Microsystems’s Rover Run";
+  const mission=document.getElementById("mission");
+  const defaultMission=mission.textContent;
+  let target=0;
+  function readTarget() {
+    target=Number(/^#beat=([1-9]\d{0,8})$/.exec(location.hash)?.[1]) || 0;
+    mission.textContent=!target?defaultMission:target===1?
+      "Can you clear "+finish+" m on your first try?":
+      "Can you clear "+finish+" m in under "+target+" attempts?";
+  }
+  readTarget();
+  window.addEventListener("hashchange",readTarget);
+  let payload;
+
+  // Only include a playable web address. Never forward a local file path,
+  // credentials, tracking parameters or a previous player's challenge.
+  function gameLink(count) {
+    if(!/^https?:$/.test(location.protocol) ||
+       /^(localhost|127\..*|0\.0\.0\.0|\[::1\])$/.test(location.hostname)) return "";
+    return location.origin+location.pathname+(count?"#beat="+count:"");
+  }
+
+  function drawCard(entry,count,battery) {
+    const ctx=card.getContext("2d");
+    const gold="#ffbf34",ink="#0a0c20",cyan="#53f0f5",paper="#fff4d8";
+    function box(x,y,w,h,color) {
+      ctx.fillStyle=color;
+      ctx.fillRect(x,y,w,h);
+    }
+    function label(text,x,y,size,color,width) {
+      ctx.fillStyle=color;
+      ctx.font=size+"px Jersey, monospace";
+      ctx.textAlign="center";
+      ctx.fillText(text,x,y,width);
+    }
+    ctx.imageSmoothingEnabled=false;
+    box(0,0,900,480,ink);
+    box(8,8,884,464,"#626486");
+    box(12,12,876,456,"#1b1a30");
+    for(const x of [20,832]) {
+      for(let i=0;i<4;i++) for(let j=0;j<2;j++) {
+        box(x+j*24,24+i*24,24,24,(i+j)%2?ink:paper);
+      }
+    }
+    const art=document.createElement("canvas");
+    Factory.brandIcon(art);
+    ctx.drawImage(art,235,26,60,54);
+    label("HALDEN MICROSYSTEMS’S",483,66,43,gold,362);
+    box(84,96,732,4,"#494967");
+    Intro.logo(art);
+    ctx.drawImage(art,48,137,266,144);
+    art.width=52;
+    art.height=48;
+    Intro.avatar(art,450,"cheer");
+    ctx.drawImage(art,704,134,156,144);
+    label(count?"FIRST FINISH":"COURSE CLEARED",504,157,44,cyan,345);
+    const result=count?count+(count===1?" attempt":" attempts"):finish+" m";
+    label(result,504,241,90,gold,360);
+    label(count>1?"Can you beat it?":"Can you match it?",504,288,40,paper,340);
+    const stats=[
+      [count?"Distance":"Time",count?finish+" m":(entry.tick*RoverSim.step).toFixed(2)+" s"],
+      ["Build cost",RoverSim.cost(entry.build)+" / "+RoverSim.budget],
+      ["Battery left",battery+"%"]
+    ];
+    stats.forEach(([name,value],i)=>{
+      const x=170+i*280;
+      box(x-134,316,268,124,ink);
+      box(x-134,316,268,4,cyan);
+      label(name,x,365,41,"#bcc7e4",244);
+      label(value,x,421,60,paper,244);
+    });
+  }
+
+  function selectText() {
+    message.focus();
+    message.select();
+    status.textContent="Select Copy from your device’s menu to copy the challenge.";
+  }
+  copy.onclick=async()=>{
+    try {
+      await navigator.clipboard.writeText(message.value);
+      status.textContent="Challenge copied!";
+    } catch { selectText(); }
+  };
+  send.onclick=async()=>{
+    try {
+      await navigator.share(payload);
+    } catch(error) {
+      if(error.name!=="AbortError") status.textContent="Sharing unavailable. Copy the challenge or save the card.";
+    }
+  };
+  return {
+    get target() { return target; },
+    open(entry,count,battery) {
+      const link=gameLink(count);
+      const score=count===1?"on my first try":count?"in "+count+" attempts":
+        "with a "+RoverSim.cost(entry.build)+"-point build";
+      const text="I finished "+title+" "+score+". Can you clear "+finish+" m "+
+        (count>1?"in fewer attempts?":"and match my score?");
+      drawCard(entry,count,battery);
+      card.setAttribute("aria-label",text+" Build cost "+RoverSim.cost(entry.build)+
+        " of "+RoverSim.budget+". Battery left "+battery+"%.");
+      document.getElementById("save-card").href=card.toDataURL("image/png");
+      message.value=text+(link?"\n"+link:"");
+      payload=link?{title,text,url:link}:{title,text};
+      send.hidden=typeof navigator.share!=="function";
+      // Attach the artwork where file sharing is supported. Keep the
+      // text-only payload available for devices that can't send files.
+      if(!send.hidden && navigator.canShare) {
+        const current=payload;
+        card.toBlob(blob=>{
+          if(!blob || current!==payload) return;
+          const file=new File([blob],"rover-run-score.png",{type:"image/png"});
+          const withImage={...current,files:[file]};
+          if(navigator.canShare(withImage)) payload=withImage;
+        });
+      }
+      status.textContent=link?"Your challenge link keeps the winning build secret.":
+        "Playing locally? Send rover-run.html along with your score.";
+      panel.showModal();
+    }
+  };
+})();
+</script>
+<script>
+"use strict";
 const { chips, batteries, tires, boosters, floats, step, cost, budget, buildCostWith, createRun, update } = RoverSim;
 const get = id => document.getElementById(id);
 const canvas = get("track");
@@ -2742,9 +3240,10 @@ function loadProgress() {
     // Import previous designs and records that qualify under the new limit.
     const validBuild=b=>b && b.chip!=="empty" && Object.entries(RoverSim.slots)
       .every(([field,options])=>Object.hasOwn(options,b[field])) && cost(b)<=budget;
-    const runs=[data.best,...Object.values(data.records??{})].filter(r=>
+    const validRun=r=>
       r && validBuild(r.build) && Number.isFinite(r.distance) && r.distance>0 &&
-      r.distance<=RoverSim.course.finish && Number.isFinite(r.charge) && Number.isSafeInteger(r.tick))
+      r.distance<=RoverSim.course.finish && Number.isFinite(r.charge) && Number.isSafeInteger(r.tick);
+    const runs=[data.best,...Object.values(data.records??{})].filter(validRun)
       .map(({build,distance,charge,tick})=>({build,distance,charge,tick}));
     const wins=runs.filter(r=>r.distance===RoverSim.course.finish);
     const records={};
@@ -2756,7 +3255,11 @@ function loadProgress() {
     const best=records.fastest??runs.sort((a,b)=>b.distance-a.distance)[0];
     const current=data.build??data.garage?.build;
     const chosen=validBuild(current)?current:best?.build;
-    return chosen?{build:{...chosen},best,records}:null;
+    const attempts=Number.isSafeInteger(data.attempts) && data.attempts>0?data.attempts:0;
+    // Earlier saves have personal bests but no history of attempts.
+    const firstClear=wins.length && attempts && validRun(data.firstClear) &&
+      data.firstClear.distance===RoverSim.course.finish ? data.firstClear : null;
+    return chosen?{build:{...chosen},best,records,attempts,firstClear}:null;
   } catch { return null; }
 }
 
@@ -2764,7 +3267,7 @@ const savedGame=loadProgress();
 const build=savedGame?.build??{...RoverSim.starter};
 function saveProgress() {
   // Offline previews may block storage. In that case the current session still works.
-  try { localStorage.setItem(saveKey,JSON.stringify({build,best,records})); } catch {}
+  try { localStorage.setItem(saveKey,JSON.stringify({build,best,records,attempts,firstClear})); } catch {}
 }
 
 function points(amount) {
@@ -2777,9 +3280,9 @@ const parts = {
     data:chips,
     items:{
       empty:{name:"Empty socket",short:"Empty"},
-      lite:{name:"Eco",short:"Eco",specialty:"Battery life"},
-      core:{name:"Halden H2 Vision",short:"H2 Vision",specialty:"Classification"},
-      pro:{name:"Rapid",short:"Rapid",specialty:"Reaction time"}
+      lite:{name:"Eco",short:"Eco"},
+      core:{name:"Halden H2 Vision",short:"H2 Vision"},
+      pro:{name:"Rapid",short:"Rapid"}
     }
   },
   battery: {
@@ -2826,6 +3329,8 @@ let opening=true;
 let promptShown=false;
 let run=null;
 let best=savedGame?.best??null;
+let attempts=savedGame?.attempts??0;
+let firstClear=savedGame?.firstClear??null;
 const records=savedGame?.records??{};
 let selectedRun=null;
 let playback=1;
@@ -2857,9 +3362,9 @@ function guideText() {
   };
   const lessons=[
     null,
-    ["Scanner",build.chip==="empty"?"Pick any chip. It scans for doors right on the rover.":"Eco saves power. Halden H2 Vision spots subtle details. Rapid reacts fastest."],
+    ["Scanner",build.chip==="empty"?"Pick any chip. It scans for doors right on the rover.":"Compare the green bars for speed, energy efficiency and accuracy."],
     ["Build budget",hints[activeSlot]],
-    ["Test run","Hit Run to test your design. Swap parts after each attempt. "+speedTip]
+    ["Test run","Preview the track or hit Run. Each launch counts as one attempt. "+speedTip]
   ];
   const [title,body]=lessons[lesson];
   get("lesson").textContent=title;
@@ -2918,12 +3423,6 @@ function message(text,error=false) {
   get("feedback").textContent=text;
 }
 
-function describe(field,key) {
-  if(field==="chip") return Math.round(chips[key].scan*1000)+" ms";
-  if(field==="battery") return batteries[key].charge+" units";
-  return "";
-}
-
 function fit(key) {
   if(!RoverSim.equip(build,activeSlot,key)) {
     const over=buildCostWith(build,activeSlot,key)-budget;
@@ -2939,7 +3438,7 @@ function fit(key) {
   if(activeSlot==="chip" && key==="core") message("Halden H2 Vision spots curtains in one scan.");
 }
 
-const chipLabels=["Processor","Processing speed","Energy efficiency","Recognition accuracy","Cost","Specialty"];
+const chipLabels=["Processor","Processing speed","Energy efficiency","Recognition accuracy","Cost"];
 function chipRatings(key) {
   const chip=chips[key];
   const options=Object.values(chips).filter(c=>Number.isFinite(c.scan));
@@ -2953,15 +3452,14 @@ function chipColumn(card,key,item) {
   if(key==="core") heading.append(element("span","maker","Halden"));
   heading.append(element("strong","",item.short));
   card.append(heading);
-  chipRatings(key).forEach((value,index)=>{
+  for(const value of chipRatings(key)) {
     const cell=element("span","rating");
     const bars=element("span","segments");
     for(let i=0;i<3;i++) bars.append(element("span",i<value?"filled":""));
     cell.append(bars);
-    if(index===0) cell.append(element("small","",describe("chip",key)));
     card.append(cell);
-  });
-  card.append(element("b","part-cost",points(chips[key].cost)),element("span","specialty",item.specialty),element("span","price"));
+  }
+  card.append(element("b","part-cost",points(chips[key].cost)),element("span","price"));
 }
 
 function priceTag(card) {
@@ -2978,8 +3476,7 @@ function priceTag(card) {
     tag.textContent=action;
     const item=parts.chip.items[key];
     const ratings=chipRatings(key).map((value,i)=>chipLabels[i+1]+" "+value+" of 3");
-    card.setAttribute("aria-label",[item.name,describe(field,key),...ratings,
-      "Cost "+points(amount),"Specialty "+item.specialty,action].join(", "));
+    card.setAttribute("aria-label",[item.name,...ratings,"Cost "+points(amount),action].join(", "));
   } else {
     tag.replaceChildren(element("b","part-cost",amount?points(amount):"Free"),element("small","",action));
   }
@@ -3015,9 +3512,8 @@ function setupWorkshop() {
       else {
         const lines=element("span","lines");
         const heading=element("span");
-        const stat=describe(field,key);
         heading.append(element("strong","",item.name));
-        if (stat) heading.append(element("span","stat",stat));
+        if(field==="battery") heading.append(element("span","stat",batteries[key].charge+" units"));
         const tag=element("span","price");
         lines.append(heading,element("span","trait","+ "+item.plus),element("span","trait","- "+item.minus));
         card.append(icon(field,key),lines,tag);
@@ -3040,6 +3536,7 @@ function updateWorkshop() {
   for(const tab of get("slots").children) {
     const field=tab.dataset.slot;
     const key=build[field];
+    tab.dataset.equipped=key;
     tab.setAttribute("aria-pressed",field===activeSlot);
     tab.querySelector("small").textContent=parts[field].items[key].short;
     Factory.icon(tab.querySelector("canvas"),field,key,true);
@@ -3081,13 +3578,17 @@ function switchView(next) {
   get("workshop").hidden=view!=="workshop";
   get("callout").hidden=view!=="workshop" || activeSlot!=="chip" || build.chip!=="empty";
   get("result").hidden=view!=="result" && view!=="summary";
-  get("finish").hidden=view==="summary";
+  get("preview-track").hidden=view!=="workshop";
+  get("share-best").hidden=view!=="workshop" || !records.fastest;
+  const canShare=view==="summary"?!!records.fastest:view==="result" && run.result.code==="finish";
+  get("finish").hidden=view==="summary" || canShare;
+  get("share-score").hidden=!canShare;
   get("edit").textContent=view==="summary"?"Use this build":"Try again";
   get("speed").hidden=opening || !(view==="workshop" || driving);
   get("abort").hidden=opening || !driving;
   get("hud").hidden=opening || !driving;
   get("status").hidden=opening || !driving;
-  get("record").hidden=!best || (view!=="workshop" && !driving);
+  get("record").hidden=!best || (!driving && (view!=="workshop" || !!records.fastest));
   sizeTrack();
 }
 
@@ -3098,6 +3599,7 @@ function finishRun() {
   const entry={distance:run.distance,build:{...run.build},charge:run.charge,tick:run.tick};
   if(improved) best=entry;
   if(cleared) {
+    if(!records.fastest) firstClear=entry;
     records.fastest=best;
     if(!records.cheapest || cost(entry.build)<cost(records.cheapest.build)) records.cheapest=entry;
     if(!records.reserve || batteryPercent(entry)>batteryPercent(records.reserve)) records.reserve=entry;
@@ -3106,6 +3608,12 @@ function finishRun() {
   get("report").textContent=faster?"Fastest run":improved?"New record":"Run report";
   get("best").textContent="Best "+displayDistance(best.distance);
   get("record").textContent=get("best").textContent;
+  const target=RoverShare.target;
+  if(target && (!records.fastest || firstClear===entry)) {
+    get("report").textContent=!cleared?"Attempt "+attempts:
+      attempts<target?"Challenge won!":attempts===target?"Score matched!":"Course cleared";
+    get("best").textContent="Target "+target+(target===1?" try":" tries");
+  }
   get("score").textContent=displayDistance(run.distance);
   get("result-title").textContent=run.result.title;
   get("result-detail").textContent=run.result.detail;
@@ -3123,7 +3631,11 @@ function showBuild(entry,category) {
   const batteryLeft=batteryPercent(entry);
   const cleared=entry.distance>=RoverSim.course.finish;
   get("run-time").textContent=(entry.tick*step).toFixed(2)+" s";
-  get("result-detail").hidden=cleared;
+  get("result-detail").hidden=cleared && !firstClear;
+  get("result-detail").classList.toggle("first-finish",cleared);
+  if(cleared && firstClear) {
+    get("result-detail").textContent=attempts===1?"First try!":"First finish in "+attempts+" attempts";
+  }
   get("records").hidden=!cleared;
   if(cleared) {
     get("fastest").textContent=(records.fastest.tick*step).toFixed(2)+" s";
@@ -3159,6 +3671,12 @@ function launch() {
     return;
   }
   if(lesson) setLesson(0);
+  // Count a valid launch even if the player returns to the workshop mid-run.
+  // The scripted opening crash uses firstRun() and never passes through here.
+  if(!records.fastest) {
+    attempts++;
+    saveProgress();
+  }
   accumulator=0;
   lastTime=performance.now();
   run=createRun(build);
@@ -3200,9 +3718,7 @@ function showBest(category) {
   get("best").textContent="";
   get("score").textContent=displayDistance(selectedRun.distance);
   get("result-title").textContent=selectedRun.distance>=RoverSim.course.finish?"Course cleared":"Best build";
-  get("result-detail").textContent=selectedRun.build.chip==="empty"
-    ?"Fit a chip to detect the door."
-    :"The "+parts.chip.items[selectedRun.build.chip].name+" detected hazards in "+describe("chip",selectedRun.build.chip)+".";
+  get("result-detail").textContent="Use this build to try another combination in the workshop.";
   showBuild(selectedRun,category);
   switchView("summary");
   get("result-title").focus({preventScroll:true});
@@ -3229,12 +3745,19 @@ function firstRun() {
 }
 get("start").onclick=()=>build.chip==="empty"?firstRun():enterWorkshop();
 get("quick-build").onclick=()=>enterWorkshop();
+get("preview-track").onclick=()=>TrackPreview.open(build);
+get("share-score").onclick=get("share-best").onclick=()=>{
+  const entry=firstClear??records.fastest;
+  RoverShare.open(entry,firstClear?attempts:null,batteryPercent(entry));
+};
 get("new-game").onclick=()=>get("reset-game").showModal();
 get("reset-game").onclose=()=>{
   if(get("reset-game").returnValue!=="reset") return;
   try { localStorage.removeItem(saveKey); localStorage.removeItem(previousKey); } catch {}
   Object.assign(build,RoverSim.starter);
   best=null;
+  attempts=0;
+  firstClear=null;
   for(const key of Object.keys(records)) delete records[key];
   firstRun();
 };

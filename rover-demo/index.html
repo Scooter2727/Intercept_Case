@@ -8,6 +8,8 @@
   <script src="simulation.js" defer></script>
   <script src="factory.js" defer></script>
   <script src="intro.js" defer></script>
+  <script src="preview.js" defer></script>
+  <script src="share.js" defer></script>
   <script src="game.js" defer></script>
 </head>
 <body>
@@ -18,7 +20,7 @@
       <div id="title-copy">
         <div id="studio" class="brand"><canvas aria-hidden="true"></canvas><strong>Halden</strong> Microsystems’s</div>
         <canvas id="wordmark" role="img" aria-label="Rover Run"></canvas>
-        <p>Build a rover. Reach 150 m on one charge.</p>
+        <p id="mission">Build a rover. Reach 150 m on one charge.</p>
       </div>
       <div id="title-actions">
         <button class="primary" id="start"><i></i><span id="start-label">Start run</span></button>
@@ -45,6 +47,11 @@
       <span id="powerBar" class="bars"></span>
     </div>
     <div id="record" hidden></div>
+    <button class="track-action" id="share-best" aria-haspopup="dialog" hidden>Share score</button>
+    <button class="track-action" id="preview-track" aria-haspopup="dialog" hidden>
+      <svg aria-hidden="true" viewBox="0 0 17 13" fill="currentColor"><path d="M0 4h2V2h3V0h7v2h3v2h2v5h-2v2h-3v2H5v-2H2V9H0zm2 1v3h2v2h9V8h2V5h-2V3H4v2z" fill-rule="evenodd"/><path d="M6 4h5v5H6z"/></svg>
+      Preview track
+    </button>
     <div id="status" hidden></div>
     <button id="speed" hidden><span id="rate">1×</span></button>
     <button id="abort" hidden>Workshop</button>
@@ -93,6 +100,7 @@
       <div id="run-stats"></div>
       <div class="bottom">
         <button id="finish">Finish</button>
+        <button id="share-score" aria-haspopup="dialog" hidden>Share score</button>
         <button class="primary" id="edit">Try again</button>
       </div>
     </section>
@@ -102,6 +110,42 @@
       <button id="return">Back to workshop</button>
     </section>
   </aside>
+  <dialog class="tool-panel" id="preview-dialog" aria-labelledby="preview-title">
+    <div class="stripes"></div>
+    <div class="tool-heading">
+      <h2 id="preview-title">Track preview</h2>
+      <span id="scout-distance"></span>
+      <form method="dialog"><button aria-label="Close track preview" autofocus>×</button></form>
+    </div>
+    <div id="scout-view">
+      <canvas id="scout" aria-label="View of the track at the selected distance"></canvas>
+      <span id="scout-name"></span>
+    </div>
+    <div class="scrubber">
+      <button id="flyover">Play</button>
+      <input id="seek" type="range" min="0" step="0.5" value="0" aria-label="Preview distance in metres">
+    </div>
+    <div id="landmarks" role="group" aria-label="Jump to an obstacle"></div>
+    <div class="tool-footer">
+      <span>Previewing is free. Only runs count.</span>
+      <form method="dialog"><button class="primary">Back to workshop</button></form>
+    </div>
+  </dialog>
+  <dialog class="tool-panel" id="share-dialog" aria-labelledby="share-title">
+    <div class="stripes"></div>
+    <div class="tool-heading">
+      <h2 id="share-title">Challenge a friend</h2>
+      <form method="dialog"><button aria-label="Close scorecard" autofocus>×</button></form>
+    </div>
+    <canvas id="scorecard" width="900" height="480" role="img"></canvas>
+    <textarea id="challenge" aria-label="Challenge message" readonly rows="3"></textarea>
+    <div id="share-actions">
+      <button id="send-score" class="primary">Share</button>
+      <button id="copy-score">Copy challenge</button>
+      <a id="save-card" download="rover-run-score.png">Save PNG</a>
+    </div>
+    <p id="share-status" role="status"></p>
+  </dialog>
   <dialog id="collision" aria-labelledby="collision-title" aria-describedby="collision-text">
     <div class="stripes"></div>
     <div class="alert-heading">

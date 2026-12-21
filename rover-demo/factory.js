@@ -405,20 +405,20 @@ const Factory = (() => {
     }
   }
 
-  // Shared 16-pixel Halden mark for the title, HUD and H2 package.
+  // The RUN lettering and Halden marks share the same four pixel shades.
+  const runPalette=["#fff3a9","#ffcc3f","#ffa51c","#ff7619"];
   function haldenMark(x,y) {
+    const [shine,gold,amber,orange]=runPalette;
     for(const dx of [0,11]) {
-      box(x+dx,y+2,5,12,"#0777be");
-      box(x+dx,y+1,5,11,"#34ebff");
-      box(x+dx,y,5,2,"#c7ffff");
-      box(x+dx,y+10,5,2,"#1cc6f8");
+      box(x+dx,y+2,5,12,orange);
+      box(x+dx,y+1,5,10,gold);
+      box(x+dx,y,5,2,shine);
+      box(x+dx,y+8,5,4,amber);
     }
-    box(x+4,y+6,8,4,"#007aca");
-    box(x+4,y+5,8,3,"#34ebff");
-    box(x+6,y+4,4,5,"#e7ffff");
-    box(x+7,y+5,2,3,"#30e2f4");
-    box(x,y+12,3,2,"#20acdf");
-    box(x+13,y+12,3,2,"#20acdf");
+    box(x+4,y+6,8,4,orange);
+    box(x+4,y+5,8,3,gold);
+    box(x+6,y+4,4,5,shine);
+    box(x+7,y+5,2,3,amber);
   }
   function brandIcon(canvas) {
     const prior=ctx;
@@ -453,7 +453,7 @@ const Factory = (() => {
     }
     const [face,edgeLight,tint]={
       lite:["#162f31","#b0f5b0","#89e483"],
-      core:["#0a1c3d","#68f9ff","#45f4ff"],
+      core:["#251528",runPalette[1]],
       pro:["#291b46","#dfbfff","#d2a3ff"]
     }[key];
     box(x+1,y+1,size-2,size-2,edgeLight);
@@ -511,13 +511,14 @@ const Factory = (() => {
       }
     }
     if(highlight) {
+      const frame=key==="core"?runPalette[1]:"#34faff";
       for (let sx of [-1,1]) for (let sy of [-1,1]) {
         const x=sx*19, y=-48+sy*19;
-        line(x,y,x-sx*7,y,2,"#34faff");
-        line(x,y,x,y-sy*7,2,"#34faff");
-        box(x,y,1,1,"#aaffff");
+        line(x,y,x-sx*7,y,2,frame);
+        line(x,y,x,y-sy*7,2,frame);
+        box(x,y,1,1,key==="core"?runPalette[0]:"#aaffff");
       }
-      light(0,-48,28,"#0ce1ec26");
+      light(0,-48,28,key==="core"?"#ff921822":"#0ce1ec26");
       if(key==="empty") box(-12,-59+Math.floor(time/100)%24,25,1,"#8ffaff54");
     }
   }
@@ -1155,6 +1156,42 @@ const Factory = (() => {
     }
   }
 
+  // A camera pass over the same scenery, independent of the live simulation.
+  function preview(canvas,distance,build) {
+    const previous=ctx;
+    ctx=canvas.getContext("2d");
+    ctx.imageSmoothingEnabled=false;
+    const {gate,crest,finish,curtain,drop,water,bank}=RoverSim.course;
+    const width=canvas.width;
+    const unit=Math.min(12,width/35);
+    const lead=Math.min(width*.24,gate*unit*.7);
+    const center=width*.5-lead*(1-clamp(distance/gate));
+    const shift=snap(distance*unit-lead*clamp(distance/gate));
+    const pos=d=>snap(center+(d-distance)*unit);
+    const terrain=x=>road-elevation(distance+(x-center)/unit)*unit;
+    const scene={tick:0};
+    drawWall(width,snap(shift*.39),wallHeight);
+    drawTrack(width,shift,x=>snap(terrain(x))-(road-wallHeight));
+    channel(pos(water),pos(bank),scene.tick,false);
+    if(pos(0)>-60) {
+      ctx.save();
+      ctx.translate(pos(0),road);
+      contactShadow(.74);
+      ctx.scale(.74,.74);
+      drawRover(build,1,0,0,null);
+      ctx.restore();
+    }
+    if(pos(gate)>-40 && pos(gate)<width+12) door(pos(gate),0,0);
+    courseMarker(pos(crest),snap(terrain(pos(crest))),"checkpoint",7);
+    for(const front of [false,true]) {
+      stripCurtain(pos(curtain),road-114,8,unit,-200,.75,terrain,scene,front);
+    }
+    dropZone(pos(drop),scene,.75,0);
+    channel(pos(water),pos(bank),scene.tick,true);
+    finishGate(pos(finish),width,false);
+    ctx=previous;
+  }
+
   function drawRun(width,state,time,available) {
     const {gate,crest,finish,curtain,drop,water,bank}=RoverSim.course;
     const at=state.distance;
@@ -1335,5 +1372,5 @@ const Factory = (() => {
     ctx.restore();
     ctx=previous;
   }
-  return {icon,brandIcon,render,artHeight,progressIcons,settleTime,showcase};
+  return {icon,brandIcon,runPalette,render,preview,artHeight,progressIcons,settleTime,showcase};
 })();

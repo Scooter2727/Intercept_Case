@@ -12,9 +12,10 @@ function loadProgress() {
     // Import previous designs and records that qualify under the new limit.
     const validBuild=b=>b && b.chip!=="empty" && Object.entries(RoverSim.slots)
       .every(([field,options])=>Object.hasOwn(options,b[field])) && cost(b)<=budget;
-    const runs=[data.best,...Object.values(data.records??{})].filter(r=>
+    const validRun=r=>
       r && validBuild(r.build) && Number.isFinite(r.distance) && r.distance>0 &&
-      r.distance<=RoverSim.course.finish && Number.isFinite(r.charge) && Number.isSafeInteger(r.tick))
+      r.distance<=RoverSim.course.finish && Number.isFinite(r.charge) && Number.isSafeInteger(r.tick);
+    const runs=[data.best,...Object.values(data.records??{})].filter(validRun)
       .map(({build,distance,charge,tick})=>({build,distance,charge,tick}));
     const wins=runs.filter(r=>r.distance===RoverSim.course.finish);
     const records={};
@@ -26,7 +27,11 @@ function loadProgress() {
     const best=records.fastest??runs.sort((a,b)=>b.distance-a.distance)[0];
     const current=data.build??data.garage?.build;
     const chosen=validBuild(current)?current:best?.build;
-    return chosen?{build:{...chosen},best,records}:null;
+    const attempts=Number.isSafeInteger(data.attempts) && data.attempts>0?data.attempts:0;
+    // Earlier saves have personal bests but no history of attempts.
+    const firstClear=wins.length && attempts && validRun(data.firstClear) &&
+      data.firstClear.distance===RoverSim.course.finish ? data.firstClear : null;
+    return chosen?{build:{...chosen},best,records,attempts,firstClear}:null;
   } catch { return null; }
 }
 
@@ -34,7 +39,7 @@ const savedGame=loadProgress();
 const build=savedGame?.build??{...RoverSim.starter};
 function saveProgress() {
   // Offline previews may block storage. In that case the current session still works.
-  try { localStorage.setItem(saveKey,JSON.stringify({build,best,records})); } catch {}
+  try { localStorage.setItem(saveKey,JSON.stringify({build,best,records,attempts,firstClear})); } catch {}
 }
 
 function points(amount) {
@@ -47,9 +52,9 @@ const parts = {
     data:chips,
     items:{
       empty:{name:"Empty socket",short:"Empty"},
-      lite:{name:"Eco",short:"Eco",specialty:"Battery life"},
-      core:{name:"Halden H2 Vision",short:"H2 Vision",specialty:"Classification"},
-      pro:{name:"Rapid",short:"Rapid",specialty:"Reaction time"}
+      lite:{name:"Eco",short:"Eco"},
+      core:{name:"Halden H2 Vision",short:"H2 Vision"},
+      pro:{name:"Rapid",short:"Rapid"}
     }
   },
   battery: {
@@ -96,6 +101,8 @@ let opening=true;
 let promptShown=false;
 let run=null;
 let best=savedGame?.best??null;
+let attempts=savedGame?.attempts??0;
+let firstClear=savedGame?.firstClear??null;
 const records=savedGame?.records??{};
 let selectedRun=null;
 let playback=1;
@@ -127,9 +134,9 @@ function guideText() {
   };
   const lessons=[
     null,
-    ["Scanner",build.chip==="empty"?"Pick any chip. It scans for doors right on the rover.":"Eco saves power. Halden H2 Vision spots subtle details. Rapid reacts fastest."],
+    ["Scanner",build.chip==="empty"?"Pick any chip. It scans for doors right on the rover.":"Compare the green bars for speed, energy efficiency and accuracy."],
     ["Build budget",hints[activeSlot]],
-    ["Test run","Hit Run to test your design. Swap parts after each attempt. "+speedTip]
+    ["Test run","Preview the track or hit Run. Each launch counts as one attempt. "+speedTip]
   ];
   const [title,body]=lessons[lesson];
   get("lesson").textContent=title;
@@ -188,12 +195,6 @@ function message(text,error=false) {
   get("feedback").textContent=text;
 }
 
-function describe(field,key) {
-  if(field==="chip") return Math.round(chips[key].scan*1000)+" ms";
-  if(field==="battery") return batteries[key].charge+" units";
-  return "";
-}
-
 function fit(key) {
   if(!RoverSim.equip(build,activeSlot,key)) {
     const over=buildCostWith(build,activeSlot,key)-budget;
@@ -209,7 +210,7 @@ function fit(key) {
   if(activeSlot==="chip" && key==="core") message("Halden H2 Vision spots curtains in one scan.");
 }
 
-const chipLabels=["Processor","Processing speed","Energy efficiency","Recognition accuracy","Cost","Specialty"];
+const chipLabels=["Processor","Processing speed","Energy efficiency","Recognition accuracy","Cost"];
 function chipRatings(key) {
   const chip=chips[key];
   const options=Object.values(chips).filter(c=>Number.isFinite(c.scan));
@@ -223,15 +224,14 @@ function chipColumn(card,key,item) {
   if(key==="core") heading.append(element("span","maker","Halden"));
   heading.append(element("strong","",item.short));
   card.append(heading);
-  chipRatings(key).forEach((value,index)=>{
+  for(const value of chipRatings(key)) {
     const cell=element("span","rating");
     const bars=element("span","segments");
     for(let i=0;i<3;i++) bars.append(element("span",i<value?"filled":""));
     cell.append(bars);
-    if(index===0) cell.append(element("small","",describe("chip",key)));
     card.append(cell);
-  });
-  card.append(element("b","part-cost",points(chips[key].cost)),element("span","specialty",item.specialty),element("span","price"));
+  }
+  card.append(element("b","part-cost",points(chips[key].cost)),element("span","price"));
 }
 
 function priceTag(card) {
@@ -248,8 +248,7 @@ function priceTag(card) {
     tag.textContent=action;
     const item=parts.chip.items[key];
     const ratings=chipRatings(key).map((value,i)=>chipLabels[i+1]+" "+value+" of 3");
-    card.setAttribute("aria-label",[item.name,describe(field,key),...ratings,
-      "Cost "+points(amount),"Specialty "+item.specialty,action].join(", "));
+    card.setAttribute("aria-label",[item.name,...ratings,"Cost "+points(amount),action].join(", "));
   } else {
     tag.replaceChildren(element("b","part-cost",amount?points(amount):"Free"),element("small","",action));
   }
@@ -285,9 +284,8 @@ function setupWorkshop() {
       else {
         const lines=element("span","lines");
         const heading=element("span");
-        const stat=describe(field,key);
         heading.append(element("strong","",item.name));
-        if (stat) heading.append(element("span","stat",stat));
+        if(field==="battery") heading.append(element("span","stat",batteries[key].charge+" units"));
         const tag=element("span","price");
         lines.append(heading,element("span","trait","+ "+item.plus),element("span","trait","- "+item.minus));
         card.append(icon(field,key),lines,tag);
@@ -310,6 +308,7 @@ function updateWorkshop() {
   for(const tab of get("slots").children) {
     const field=tab.dataset.slot;
     const key=build[field];
+    tab.dataset.equipped=key;
     tab.setAttribute("aria-pressed",field===activeSlot);
     tab.querySelector("small").textContent=parts[field].items[key].short;
     Factory.icon(tab.querySelector("canvas"),field,key,true);
@@ -351,13 +350,17 @@ function switchView(next) {
   get("workshop").hidden=view!=="workshop";
   get("callout").hidden=view!=="workshop" || activeSlot!=="chip" || build.chip!=="empty";
   get("result").hidden=view!=="result" && view!=="summary";
-  get("finish").hidden=view==="summary";
+  get("preview-track").hidden=view!=="workshop";
+  get("share-best").hidden=view!=="workshop" || !records.fastest;
+  const canShare=view==="summary"?!!records.fastest:view==="result" && run.result.code==="finish";
+  get("finish").hidden=view==="summary" || canShare;
+  get("share-score").hidden=!canShare;
   get("edit").textContent=view==="summary"?"Use this build":"Try again";
   get("speed").hidden=opening || !(view==="workshop" || driving);
   get("abort").hidden=opening || !driving;
   get("hud").hidden=opening || !driving;
   get("status").hidden=opening || !driving;
-  get("record").hidden=!best || (view!=="workshop" && !driving);
+  get("record").hidden=!best || (!driving && (view!=="workshop" || !!records.fastest));
   sizeTrack();
 }
 
@@ -368,6 +371,7 @@ function finishRun() {
   const entry={distance:run.distance,build:{...run.build},charge:run.charge,tick:run.tick};
   if(improved) best=entry;
   if(cleared) {
+    if(!records.fastest) firstClear=entry;
     records.fastest=best;
     if(!records.cheapest || cost(entry.build)<cost(records.cheapest.build)) records.cheapest=entry;
     if(!records.reserve || batteryPercent(entry)>batteryPercent(records.reserve)) records.reserve=entry;
@@ -376,6 +380,12 @@ function finishRun() {
   get("report").textContent=faster?"Fastest run":improved?"New record":"Run report";
   get("best").textContent="Best "+displayDistance(best.distance);
   get("record").textContent=get("best").textContent;
+  const target=RoverShare.target;
+  if(target && (!records.fastest || firstClear===entry)) {
+    get("report").textContent=!cleared?"Attempt "+attempts:
+      attempts<target?"Challenge won!":attempts===target?"Score matched!":"Course cleared";
+    get("best").textContent="Target "+target+(target===1?" try":" tries");
+  }
   get("score").textContent=displayDistance(run.distance);
   get("result-title").textContent=run.result.title;
   get("result-detail").textContent=run.result.detail;
@@ -393,7 +403,11 @@ function showBuild(entry,category) {
   const batteryLeft=batteryPercent(entry);
   const cleared=entry.distance>=RoverSim.course.finish;
   get("run-time").textContent=(entry.tick*step).toFixed(2)+" s";
-  get("result-detail").hidden=cleared;
+  get("result-detail").hidden=cleared && !firstClear;
+  get("result-detail").classList.toggle("first-finish",cleared);
+  if(cleared && firstClear) {
+    get("result-detail").textContent=attempts===1?"First try!":"First finish in "+attempts+" attempts";
+  }
   get("records").hidden=!cleared;
   if(cleared) {
     get("fastest").textContent=(records.fastest.tick*step).toFixed(2)+" s";
@@ -429,6 +443,12 @@ function launch() {
     return;
   }
   if(lesson) setLesson(0);
+  // Count a valid launch even if the player returns to the workshop mid-run.
+  // The scripted opening crash uses firstRun() and never passes through here.
+  if(!records.fastest) {
+    attempts++;
+    saveProgress();
+  }
   accumulator=0;
   lastTime=performance.now();
   run=createRun(build);
@@ -470,9 +490,7 @@ function showBest(category) {
   get("best").textContent="";
   get("score").textContent=displayDistance(selectedRun.distance);
   get("result-title").textContent=selectedRun.distance>=RoverSim.course.finish?"Course cleared":"Best build";
-  get("result-detail").textContent=selectedRun.build.chip==="empty"
-    ?"Fit a chip to detect the door."
-    :"The "+parts.chip.items[selectedRun.build.chip].name+" detected hazards in "+describe("chip",selectedRun.build.chip)+".";
+  get("result-detail").textContent="Use this build to try another combination in the workshop.";
   showBuild(selectedRun,category);
   switchView("summary");
   get("result-title").focus({preventScroll:true});
@@ -499,12 +517,19 @@ function firstRun() {
 }
 get("start").onclick=()=>build.chip==="empty"?firstRun():enterWorkshop();
 get("quick-build").onclick=()=>enterWorkshop();
+get("preview-track").onclick=()=>TrackPreview.open(build);
+get("share-score").onclick=get("share-best").onclick=()=>{
+  const entry=firstClear??records.fastest;
+  RoverShare.open(entry,firstClear?attempts:null,batteryPercent(entry));
+};
 get("new-game").onclick=()=>get("reset-game").showModal();
 get("reset-game").onclose=()=>{
   if(get("reset-game").returnValue!=="reset") return;
   try { localStorage.removeItem(saveKey); localStorage.removeItem(previousKey); } catch {}
   Object.assign(build,RoverSim.starter);
   best=null;
+  attempts=0;
+  firstClear=null;
   for(const key of Object.keys(records)) delete records[key];
   firstRun();
 };

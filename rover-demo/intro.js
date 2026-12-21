@@ -50,7 +50,7 @@ const Intro = (() => {
     for(const [x,y] of blocks) rect(x-3,y-3,10,13,ink);
     for(const [x,y,row] of blocks) rect(x+1,y+3,4,4,row?"#9d3718":"#594472");
     for(const [x,y,row,j] of blocks) {
-      const colors=row?["#fff3a9","#ffcc3f","#ffa51c","#ff7619"]:["#ffffff","#fffbea","#ffdf92","#ffbd55"];
+      const colors=row?Factory.runPalette:["#ffffff","#fffbea","#ffdf92","#ffbd55"];
       rect(x,y,4,3,colors[j===0?0:j<5?1:j<8?2:3]);
     }
   }
@@ -109,7 +109,12 @@ const Intro = (() => {
     rect(6,15,40,3,"#ef781a");
     rect(7,15,37,1,"#ffec84");
     panel(20,7,12,12,2,ink);
-    rect(23,10,2,6,cyan);rect(27,10,2,6,cyan);rect(25,12,2,2,cyan);
+    for(const x of [23,27]) {
+      rect(x,10,2,6,Factory.runPalette[1]);
+      rect(x,10,2,1,Factory.runPalette[0]);
+      rect(x,15,2,1,Factory.runPalette[3]);
+    }
+    rect(25,12,2,2,Factory.runPalette[1]);
     rect(40,30,3,7,ink);rect(35,35,7,2,ink);
     panel(32,34,6,4,1,ink);rect(33,35,3,1,cyan);
     g.restore();
