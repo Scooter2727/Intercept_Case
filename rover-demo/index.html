@@ -53,9 +53,16 @@
       Preview track
     </button>
     <div id="status" hidden></div>
+    <div id="scan-readout" hidden>
+      <canvas id="scan-chip" width="40" height="40" aria-hidden="true"></canvas>
+      <div><span>On-device AI</span><strong id="scan-text"></strong></div>
+    </div>
     <button id="speed" hidden><span id="rate">1×</span></button>
     <button id="abort" hidden>Workshop</button>
-    <button id="help" hidden aria-label="Replay Pip's workshop tour"><canvas width="52" height="48" aria-hidden="true"></canvas>Help</button>
+    <div id="workshop-tools">
+      <button id="recent" hidden aria-haspopup="dialog" aria-label="Compare last two runs">Compare runs</button>
+      <button id="help" hidden aria-label="Replay Pip's workshop tour"><canvas width="52" height="48" aria-hidden="true"></canvas>Help</button>
+    </div>
     <section id="guide" hidden aria-label="Workshop tour">
       <canvas id="pip" width="52" height="48" aria-hidden="true"></canvas>
       <div class="guide-copy" aria-live="polite" aria-atomic="true">
@@ -96,6 +103,16 @@
         <button data-record="cheapest">Lowest cost<strong id="cheapest"></strong></button>
         <button data-record="reserve">Best charge<strong id="reserve"></strong></button>
       </section>
+      <div id="compare-slot" hidden>
+        <table id="comparison" aria-label="Last two completed runs">
+          <thead><tr>
+            <th scope="col"><button id="compare-mode" aria-controls="compare-rows">Parts</button></th>
+            <th scope="col">Previous</th>
+            <th scope="col" id="compare-latest">This run</th>
+          </tr></thead>
+          <tbody id="compare-rows"></tbody>
+        </table>
+      </div>
       <div id="loadout"></div>
       <div id="run-stats"></div>
       <div class="bottom">
@@ -110,6 +127,15 @@
       <button id="return">Back to workshop</button>
     </section>
   </aside>
+  <dialog class="tool-panel" id="history-dialog" aria-labelledby="history-title">
+    <div class="stripes"></div>
+    <div class="tool-heading">
+      <h2 id="history-title">Last two runs</h2>
+      <form method="dialog"><button aria-label="Close comparison" autofocus>×</button></form>
+    </div>
+    <div id="history-table"></div>
+    <form method="dialog"><button class="primary">Back to workshop</button></form>
+  </dialog>
   <dialog class="tool-panel" id="preview-dialog" aria-labelledby="preview-title">
     <div class="stripes"></div>
     <div class="tool-heading">

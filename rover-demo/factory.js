@@ -1034,6 +1034,7 @@ const Factory = (() => {
     cut(x-5,y+r-6,11,11,2,ink);
     box(x-1,y+r-5,3,5,"#ffce40");
     box(x-1,y+r+1,3,2,"#ffce40");
+    return {x:x-r,y,w:r*2,h:r*2};
   }
 
   function channel(left,right,tick,front) {
@@ -1192,7 +1193,68 @@ const Factory = (() => {
     ctx=previous;
   }
 
-  function drawRun(width,state,time,available) {
+  const scanColors={lite:"#8fff95",core:"#3cf6ff",pro:"#d49bff"};
+
+  // Use the simulation clock so every sweep is one actual recognition pass.
+  function scanFrame(state) {
+    const scan=state.scan;
+    if(!scan || scan.complete || state.result) return null;
+    const progress=(state.tick-scan.start)*scan.passes/(scan.end-scan.start);
+    const pass=Math.floor(progress);
+    const phase=progress-pass;
+    const chip=state.build.chip;
+    return {chip,pass:pass+1,phase,color:scanColors[chip]};
+  }
+
+  function scanBeam(scan,bounds,pose,scale,reduced) {
+    const {chip,color,phase,pass}=scan;
+    const {x,y,h}=bounds;
+    const angle=pose.slope;
+    const lensX=snap(pose.x+(35*Math.cos(angle)+50*Math.sin(angle))*scale);
+    const lensY=snap(pose.y+(35*Math.sin(angle)-50*Math.cos(angle))*scale);
+    const sweep=chip==="lite"?Math.floor(phase*12)/12:phase;
+    const amount=reduced ? .5 : pass%2 ? sweep : 1-sweep;
+    const beamY=snap(y+h*amount);
+    const length=Math.max(1,x-lensX,Math.abs(beamY-lensY));
+    // Eco samples in steps, Vision focuses to a point, Rapid leaves paired trails.
+    const spread=chip==="lite"?13:chip==="core"?5:8;
+    for(let i=0;i<length;i++) {
+      const t=i/length;
+      const mid=lensY+(beamY-lensY)*t;
+      const half=spread*t;
+      const px=lensX+(x-lensX)*t;
+      box(px,mid-half,1,1+2*half,color+"32");
+      if(chip!=="lite" || i%6<4) box(px,mid,1,1,color);
+      if(chip==="pro") for(const side of [-1,1]) box(px,mid+side*half*.7,1,1,color+"d0");
+      if(chip==="core" && i%12<3) box(px,mid-1,1,3,"#efffff");
+    }
+    return beamY;
+  }
+
+  function scanOverlay(scan,bounds,beamY,reduced) {
+    const {chip,color,phase,pass}=scan;
+    const {x,y,w,h}=bounds;
+    const pad=chip==="core" && !reduced ? 2+snap((1-phase)*7):3;
+    const corners=chip==="core"?"#ffcd4b":color;
+    for(const dx of [-1,1]) for(const dy of [-1,1]) {
+      const a=dx===1?x+w+pad:x-pad,b=dy===1?y+h+pad:y-pad;
+      box(a-(dx===1?6:0),b,8,2,corners);
+      box(a,b-(dy===1?6:0),2,8,corners);
+    }
+    box(x-2,beamY-3,w+4,7,color+"63");
+    box(x-2,beamY-1,w+4,3,color);
+    box(x-2,beamY,w+4,1,"#ffffff");
+    if(chip==="lite") {
+      for(let i=0;i<w;i+=6) box(x+i,beamY-1,2,3,"#236440");
+    } else if(chip==="pro") {
+      for(const trail of [5,9]) box(x,beamY+(pass%2?-trail:trail),w,1,color);
+    } else {
+      box(x+w/2-1,beamY-5,3,11,"#ffffff");
+      light(x+w/2,beamY,14,color+"80");
+    }
+  }
+
+  function drawRun(width,state,time,available,reduced) {
     const {gate,crest,finish,curtain,drop,water,bank}=RoverSim.course;
     const at=state.distance;
     const opening=!state.build.battery;
@@ -1234,12 +1296,6 @@ const Factory = (() => {
     const curtainTop=road-snap(152*scale);
     const pitch=Math.max(5,snap(scale*11));
     const curtainWidth=pitch*5;
-    let scanY;
-    if(state.scan?.target==="curtain" && !state.scan.complete && !code) {
-      const progress=(state.tick-state.scan.start)/(state.scan.end-state.scan.start);
-      const sweep=.5-.5*Math.cos(tau*progress);
-      scanY=curtainTop+6+snap((terrain(curtainX+curtainWidth/2)-curtainTop-17)*sweep);
-    }
     stripCurtain(curtainX,curtainTop,pitch,unit,center,scale,terrain,state,false);
     courseMarker(pos(crest),ground(crest),"checkpoint",7);
     const finishX=pos(finish)+nose;
@@ -1247,7 +1303,7 @@ const Factory = (() => {
     if(state.previousBest && state.previousBest!==finish && Math.abs(at-state.previousBest)>5) {
       courseMarker(pos(state.previousBest),ground(state.previousBest),"best",18);
     }
-    dropZone(pos(drop),state,scale,age);
+    const crate=dropZone(pos(drop),state,scale,age);
     const spin=at*1.42+(slip?.spin??0)+coast/(16*scale);
     const braking=state.gateOpen && state.build.chip!=="pro" && at<gate+2;
     const impact=isCrash(code);
@@ -1282,17 +1338,13 @@ const Factory = (() => {
       contactShadow(scale);
       ctx.restore();
     }
-    if(state.scan && !state.scan.complete && !code) {
-      const lensX=pose.x+snap(35*scale),lensY=pose.y-snap(50*scale);
-      const target=state.scan.target;
-      const tx=target==="gate"?pos(gate)+nose:target==="drop"?pos(drop):curtainX;
-      const ty=target==="gate"?road-42:target==="curtain"?scanY:road-3;
-      const length=Math.max(1,tx-lensX);
-      for(let i=0;i<length;i++) {
-        const mid=lensY+(ty-lensY)*i/length;
-        box(lensX+i,mid-i*.18,1,1+i*.36,"#49f9fb39");
-        box(lensX+i,mid+(target==="curtain"?0:i*Math.sin(time/95)*.16),1,1,"#5af9fb");
-      }
+    const scan=scanFrame(state);
+    let bounds,beamY;
+    if(scan) {
+      bounds=state.scan.target==="gate"?{x:pos(gate)+nose,y:road-95,w:27,h:88}:
+        state.scan.target==="drop"?crate:
+        {x:curtainX,y:curtainTop+5,w:curtainWidth,h:terrain(curtainX+curtainWidth/2)-curtainTop-12};
+      if(bounds) beamY=scanBeam(scan,bounds,pose,scale,reduced);
     }
     ctx.save();
     ctx.translate(snap(pose.x-kick*10*scale),snap(pose.y-1));
@@ -1309,12 +1361,18 @@ const Factory = (() => {
     ctx.scale(scale,scale);
     const charge=opening ? 0 : state.charge/RoverSim.batteries[state.build.battery].charge;
     drawRover(state.build,charge,time,spin,null,inflate);
+    if(scan) {
+      const pulse=reduced?0:Math.sin(Math.PI*scan.phase);
+      const pack=packWidth(state.build.battery);
+      const top=state.build.battery==="standard"?-82:-86;
+      const x=-16-Math.floor(pack/2);
+      box(x,top,pack,2,scan.color);
+      light(-16,top+8,18+snap(pulse*10),scan.color+"66");
+      light(35,-50,16+snap(pulse*9),scan.color+"94");
+    }
     ctx.restore();
     stripCurtain(curtainX,curtainTop,pitch,unit,center,scale,terrain,state,true);
-    if(scanY!==undefined) {
-      box(curtainX-2,scanY-2,curtainWidth+4,5,"#6cffff68");
-      box(curtainX-2,scanY,curtainWidth+4,1,"#f0ffff");
-    }
+    if(bounds) scanOverlay(scan,bounds,beamY,reduced);
     if(struck) {
       dropZone(pos(drop),state,scale,age);
       explosion(pos(drop),road-59*scale,scale,age);
@@ -1337,12 +1395,12 @@ const Factory = (() => {
     }
   }
 
-  function render(canvas,available,build,slot,state,time) {
+  function render(canvas,available,build,slot,state,time,reduced=false) {
     const width=canvas.width;
     ctx=canvas.getContext("2d");
     ctx.imageSmoothingEnabled=false;
     if(state) {
-      drawRun(width,state,time,available);
+      drawRun(width,state,time,available,reduced);
       return;
     }
     const center=snap(available*.465);
@@ -1372,5 +1430,5 @@ const Factory = (() => {
     ctx.restore();
     ctx=previous;
   }
-  return {icon,brandIcon,runPalette,render,preview,artHeight,progressIcons,settleTime,showcase};
+  return {icon,brandIcon,runPalette,render,preview,scanFrame,artHeight,progressIcons,settleTime,showcase};
 })();

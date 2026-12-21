@@ -245,6 +245,44 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
 #distance { color: #fff9dc; font: 1.3em/1 var(--heading); }
 #powerBar { grid-column: 1/-1; height: .34em; }
 #powerBar .on { background: #21e8ea; border-color:#8dffff; box-shadow: none; }
+#hud[data-scan] {
+  border-color: var(--beam);
+  box-shadow: 0 0 calc(14px * var(--pulse)) color-mix(in srgb, var(--beam) 58%, transparent);
+}
+#hud[data-scan] #powerBar .on {
+  background: var(--beam);
+  border-color: var(--beam);
+  transform: scaleY(calc(1 + .56 * var(--pulse)));
+}
+#hud[data-scan] #charge { color: var(--beam); }
+#scan-readout {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  padding: .25em .62em .33em .36em;
+  top: max(13%, 4% + 38px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0b1025f2;
+  border: 2px solid var(--beam);
+  box-shadow: 0 .18em #07091596;
+  font-size: clamp(16px,3.3svh,32px);
+  line-height: .95;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#scan-chip { width: 1.75em; }
+#scan-readout span { display: block; color: var(--beam); font-size: .74em; text-transform: uppercase; letter-spacing: .08em; }
+#scan-readout.confirmed span::after {
+  content: "";
+  display: inline-block;
+  margin-left: .48em;
+  width: .82em;
+  height: .64em;
+  background: #74ffa8;
+  clip-path: polygon(0 42%,19% 42%,19% 60%,36% 60%,36% 42%,54% 42%,54% 23%,72% 23%,72% 0,100% 0,100% 38%,82% 38%,82% 57%,63% 57%,63% 78%,46% 78%,46% 100%,28% 100%,28% 84%,11% 84%,11% 68%,0 68%);
+}
 #abort { right: 2%; bottom: 4%; min-height: 42px; }
 #abort:hover { color: var(--gold); }
 #record { left: 2%; bottom: 4.2%; font-size: clamp(15px,2.6svh,29px); color: #ffe5a4; }
@@ -436,20 +474,26 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
   #title-actions { width: min(65vw,41svh); margin: 0; }
   #start { height: 8svh; }
 }
-#help {
+#workshop-tools {
   display: flex;
-  align-items: center;
   gap: .37em;
   position: absolute;
   top: 3.7%;
   right: calc(100% - var(--stage-width) + 2.3%);
+  font-size: clamp(16px,min(2.4vw,3.1svh),30px);
+}
+#game[data-guide] #workshop-tools { display: none; }
+#help, #recent {
+  display: flex;
+  align-items: center;
+  gap: .37em;
   padding: .25em .52em .3em .28em;
   border: 2px solid #6d7193;
   background: #14132b;
-  font-size: clamp(16px,3.1svh,30px);
 }
+#recent { color: var(--cyan); padding-inline: .57em; }
 #help canvas { width: 1.65em; }
-#help:hover { border-color: var(--cyan); }
+#help:hover, #recent:hover { border-color: var(--cyan); }
 #guide {
   position: absolute;
   top: 3.5%;
@@ -485,7 +529,7 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
 }
 #game[data-guide="3"] #run { outline-offset: 2px; }
 @media (max-aspect-ratio: 6/5), (max-width: 710px) and (min-height: 520px) {
-  #help { top: 3%; right: 2%; font-size: min(4vw,2.5svh); }
+  #workshop-tools { top: 3%; right: 2%; font-size: clamp(15px,min(4vw,2.5svh),26px); }
   #game[data-guide] #track { position: absolute; bottom: -7%; height: calc(100% - clamp(60px,8svh,89px)); }
   #guide {
     inset: 0 0 auto;
@@ -501,7 +545,8 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
 }
 @media (max-height: 450px) and (min-aspect-ratio: 6/5) {
   #guide { padding: .35em .5em; gap: .42em; grid-template-columns: 3.5em minmax(0,1fr) auto; }
-  #help { top: 2%; padding: .15em .36em; }
+  #workshop-tools { top: 2%; }
+  #help { padding: .15em .36em; }
   #help canvas { width: 1.33em; }
   #title-screen { gap: 2.5svh; }
   #studio { margin-bottom: .28em; }
@@ -621,7 +666,8 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
   .processor .maker { font-size: .8em; }
 }
 @media (max-aspect-ratio: 6/5), (max-width: 710px) and (min-height: 520px) {
-  #course { --progress-top: max(14%,60px); --progress-font: clamp(16px,4.7vw,30px); }
+  #course { --progress-top: max(16%,62px); --progress-font: clamp(16px,4.7vw,30px); }
+  #game[data-view=run] header { font-size: min(7.6vw,3.85svh); }
   #progress, #game[data-view=result] #progress {
     font-size: var(--progress-font);
     width: 57%;
@@ -630,9 +676,10 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
     transform: none;
   }
   #game[data-view=run]:not([data-opening]) #progress { width: 92%; top: var(--progress-top); right: 4%; }
-  #status, #game[data-view=run] #record {
+  #scan-readout, #status, #game[data-view=run] #record {
     top: calc(var(--progress-top) + var(--progress-font) * 1.48 + 5px);
   }
+  #scan-readout { left: 54%; font-size: clamp(15px,4.4vw,23px); }
   #game[data-view=run] #record { left: 4%; }
   #game[data-view=run] #speed { top: min(3%,12px); right: calc(50% - 22px); width: 44px; height: 44px; font-size: 26px; }
   #collision {
@@ -680,6 +727,73 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
 }
 #result-detail.first-finish { color: var(--gold); margin-top: .2em; }
 #result:has(.first-finish) #run-stats { margin: .32em 0; }
+/* Last two tests share a table in the report and the workshop. */
+#compare-slot {
+  container-type: size;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  margin: 1.2cqh 0 .6cqh;
+}
+#comparison {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  color: #fff4e5;
+  background: #121328;
+  line-height: 1;
+  text-align: center;
+  border: 2px solid #4d4c6a;
+}
+#comparison th, #comparison td { padding: .22em .2em; }
+#compare-slot #comparison { height: min(100%,14em); font-size: min(5.55cqw,9cqh); }
+#compare-slot #comparison :is(th,td) { padding-block: 0; }
+#comparison tr + tr { border-top: 1px solid #43435d; }
+#comparison tbody tr:nth-child(odd) { background: #23233e; }
+#comparison th:first-child { text-align: left; padding-left: .55em; color: #bfc3db; width: 32%; }
+#comparison thead { background: #31324d; color: #e4e4f3; }
+#comparison thead th:first-child { padding: 0; }
+#comparison tr > :last-child { background: #17637745; }
+#comparison thead th:last-child { color: var(--cyan); background: #104657; }
+#comparison [data-cleared=true] { color: #77ffad; }
+#comparison [data-cleared=false] { color: #ffb58b; }
+#comparison td canvas { display: inline-block; height: 1.12em; width: 1.12em; vertical-align: middle; margin-right: .28em; }
+#game #compare-mode {
+  width: 100%;
+  min-height: 0;
+  height: 2em;
+  padding: 0;
+  background: #403241;
+  border: 1px solid #a36a3c;
+  color: var(--gold);
+  box-shadow: none;
+}
+#compare-mode::after {
+  display: inline-block;
+  margin-left: .38em;
+  content: "";
+  background: currentColor;
+  height: .7em;
+  width: .84em;
+  clip-path: polygon(0 22%,64% 22%,64% 0,100% 30%,64% 60%,64% 41%,0 41%,0 22%,0 70%,36% 40%,36% 59%,100% 59%,100% 78%,36% 78%,36% 100%,0 70%);
+}
+#game #compare-mode:hover { background: #594045; border-color: var(--gold); }
+#result:has(#compare-slot:not([hidden])) #score { font-size: 3.75em; }
+#result:has(#compare-slot:not([hidden])) #result-title { margin-top: 1cqh; }
+#result:has(#compare-slot:not([hidden])) .heading { margin-block: 1cqh; }
+#history-dialog { width: min(93vw,540px); }
+#history-table { margin: .65em 0; }
+#history-dialog #comparison :is(th,td) { padding-block: .34em; }
+#history-dialog #comparison thead th:first-child { padding: 0; }
+#game #history-dialog #compare-mode { min-height: 40px; }
+@container (max-height: 489px) {
+  #compare-slot { margin-block: .7cqh; }
+  #result:has(#compare-slot:not([hidden])) #score { font-size: 3.2em; }
+  #result:has(#compare-slot:not([hidden])) #result-detail { margin-top: .16em; line-height: 1; }
+  #result:has(#compare-slot:not([hidden])) .heading { margin-block: .5cqh; }
+  #result:has(#compare-slot:not([hidden])) .bottom { flex-shrink: 0; margin-top: .55cqh; }
+}
 .tool-panel {
   --edge-size: 2px;
   width: min(94vw,109svh,860px);
@@ -807,6 +921,8 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
   #share-dialog { width: min(94vw,90svh); }
 }
 @media (max-height: 519px) and (min-aspect-ratio: 6/5) {
+  #history-dialog #comparison :is(th,td) { padding-block: .16em; }
+  #history-table { margin: .32em 0; }
   #result:has(.first-finish) #score { font-size: 3.7em; }
   #preview-track svg { display: none; }
   .tool-panel { padding: .45em; width: min(92vw,138svh); }

@@ -252,6 +252,44 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
 #distance { color: #fff9dc; font: 1.3em/1 var(--heading); }
 #powerBar { grid-column: 1/-1; height: .34em; }
 #powerBar .on { background: #21e8ea; border-color:#8dffff; box-shadow: none; }
+#hud[data-scan] {
+  border-color: var(--beam);
+  box-shadow: 0 0 calc(14px * var(--pulse)) color-mix(in srgb, var(--beam) 58%, transparent);
+}
+#hud[data-scan] #powerBar .on {
+  background: var(--beam);
+  border-color: var(--beam);
+  transform: scaleY(calc(1 + .56 * var(--pulse)));
+}
+#hud[data-scan] #charge { color: var(--beam); }
+#scan-readout {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  padding: .25em .62em .33em .36em;
+  top: max(13%, 4% + 38px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0b1025f2;
+  border: 2px solid var(--beam);
+  box-shadow: 0 .18em #07091596;
+  font-size: clamp(16px,3.3svh,32px);
+  line-height: .95;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#scan-chip { width: 1.75em; }
+#scan-readout span { display: block; color: var(--beam); font-size: .74em; text-transform: uppercase; letter-spacing: .08em; }
+#scan-readout.confirmed span::after {
+  content: "";
+  display: inline-block;
+  margin-left: .48em;
+  width: .82em;
+  height: .64em;
+  background: #74ffa8;
+  clip-path: polygon(0 42%,19% 42%,19% 60%,36% 60%,36% 42%,54% 42%,54% 23%,72% 23%,72% 0,100% 0,100% 38%,82% 38%,82% 57%,63% 57%,63% 78%,46% 78%,46% 100%,28% 100%,28% 84%,11% 84%,11% 68%,0 68%);
+}
 #abort { right: 2%; bottom: 4%; min-height: 42px; }
 #abort:hover { color: var(--gold); }
 #record { left: 2%; bottom: 4.2%; font-size: clamp(15px,2.6svh,29px); color: #ffe5a4; }
@@ -443,20 +481,26 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
   #title-actions { width: min(65vw,41svh); margin: 0; }
   #start { height: 8svh; }
 }
-#help {
+#workshop-tools {
   display: flex;
-  align-items: center;
   gap: .37em;
   position: absolute;
   top: 3.7%;
   right: calc(100% - var(--stage-width) + 2.3%);
+  font-size: clamp(16px,min(2.4vw,3.1svh),30px);
+}
+#game[data-guide] #workshop-tools { display: none; }
+#help, #recent {
+  display: flex;
+  align-items: center;
+  gap: .37em;
   padding: .25em .52em .3em .28em;
   border: 2px solid #6d7193;
   background: #14132b;
-  font-size: clamp(16px,3.1svh,30px);
 }
+#recent { color: var(--cyan); padding-inline: .57em; }
 #help canvas { width: 1.65em; }
-#help:hover { border-color: var(--cyan); }
+#help:hover, #recent:hover { border-color: var(--cyan); }
 #guide {
   position: absolute;
   top: 3.5%;
@@ -492,7 +536,7 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
 }
 #game[data-guide="3"] #run { outline-offset: 2px; }
 @media (max-aspect-ratio: 6/5), (max-width: 710px) and (min-height: 520px) {
-  #help { top: 3%; right: 2%; font-size: min(4vw,2.5svh); }
+  #workshop-tools { top: 3%; right: 2%; font-size: clamp(15px,min(4vw,2.5svh),26px); }
   #game[data-guide] #track { position: absolute; bottom: -7%; height: calc(100% - clamp(60px,8svh,89px)); }
   #guide {
     inset: 0 0 auto;
@@ -508,7 +552,8 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
 }
 @media (max-height: 450px) and (min-aspect-ratio: 6/5) {
   #guide { padding: .35em .5em; gap: .42em; grid-template-columns: 3.5em minmax(0,1fr) auto; }
-  #help { top: 2%; padding: .15em .36em; }
+  #workshop-tools { top: 2%; }
+  #help { padding: .15em .36em; }
   #help canvas { width: 1.33em; }
   #title-screen { gap: 2.5svh; }
   #studio { margin-bottom: .28em; }
@@ -628,7 +673,8 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
   .processor .maker { font-size: .8em; }
 }
 @media (max-aspect-ratio: 6/5), (max-width: 710px) and (min-height: 520px) {
-  #course { --progress-top: max(14%,60px); --progress-font: clamp(16px,4.7vw,30px); }
+  #course { --progress-top: max(16%,62px); --progress-font: clamp(16px,4.7vw,30px); }
+  #game[data-view=run] header { font-size: min(7.6vw,3.85svh); }
   #progress, #game[data-view=result] #progress {
     font-size: var(--progress-font);
     width: 57%;
@@ -637,9 +683,10 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
     transform: none;
   }
   #game[data-view=run]:not([data-opening]) #progress { width: 92%; top: var(--progress-top); right: 4%; }
-  #status, #game[data-view=run] #record {
+  #scan-readout, #status, #game[data-view=run] #record {
     top: calc(var(--progress-top) + var(--progress-font) * 1.48 + 5px);
   }
+  #scan-readout { left: 54%; font-size: clamp(15px,4.4vw,23px); }
   #game[data-view=run] #record { left: 4%; }
   #game[data-view=run] #speed { top: min(3%,12px); right: calc(50% - 22px); width: 44px; height: 44px; font-size: 26px; }
   #collision {
@@ -687,6 +734,73 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
 }
 #result-detail.first-finish { color: var(--gold); margin-top: .2em; }
 #result:has(.first-finish) #run-stats { margin: .32em 0; }
+/* Last two tests share a table in the report and the workshop. */
+#compare-slot {
+  container-type: size;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  margin: 1.2cqh 0 .6cqh;
+}
+#comparison {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  color: #fff4e5;
+  background: #121328;
+  line-height: 1;
+  text-align: center;
+  border: 2px solid #4d4c6a;
+}
+#comparison th, #comparison td { padding: .22em .2em; }
+#compare-slot #comparison { height: min(100%,14em); font-size: min(5.55cqw,9cqh); }
+#compare-slot #comparison :is(th,td) { padding-block: 0; }
+#comparison tr + tr { border-top: 1px solid #43435d; }
+#comparison tbody tr:nth-child(odd) { background: #23233e; }
+#comparison th:first-child { text-align: left; padding-left: .55em; color: #bfc3db; width: 32%; }
+#comparison thead { background: #31324d; color: #e4e4f3; }
+#comparison thead th:first-child { padding: 0; }
+#comparison tr > :last-child { background: #17637745; }
+#comparison thead th:last-child { color: var(--cyan); background: #104657; }
+#comparison [data-cleared=true] { color: #77ffad; }
+#comparison [data-cleared=false] { color: #ffb58b; }
+#comparison td canvas { display: inline-block; height: 1.12em; width: 1.12em; vertical-align: middle; margin-right: .28em; }
+#game #compare-mode {
+  width: 100%;
+  min-height: 0;
+  height: 2em;
+  padding: 0;
+  background: #403241;
+  border: 1px solid #a36a3c;
+  color: var(--gold);
+  box-shadow: none;
+}
+#compare-mode::after {
+  display: inline-block;
+  margin-left: .38em;
+  content: "";
+  background: currentColor;
+  height: .7em;
+  width: .84em;
+  clip-path: polygon(0 22%,64% 22%,64% 0,100% 30%,64% 60%,64% 41%,0 41%,0 22%,0 70%,36% 40%,36% 59%,100% 59%,100% 78%,36% 78%,36% 100%,0 70%);
+}
+#game #compare-mode:hover { background: #594045; border-color: var(--gold); }
+#result:has(#compare-slot:not([hidden])) #score { font-size: 3.75em; }
+#result:has(#compare-slot:not([hidden])) #result-title { margin-top: 1cqh; }
+#result:has(#compare-slot:not([hidden])) .heading { margin-block: 1cqh; }
+#history-dialog { width: min(93vw,540px); }
+#history-table { margin: .65em 0; }
+#history-dialog #comparison :is(th,td) { padding-block: .34em; }
+#history-dialog #comparison thead th:first-child { padding: 0; }
+#game #history-dialog #compare-mode { min-height: 40px; }
+@container (max-height: 489px) {
+  #compare-slot { margin-block: .7cqh; }
+  #result:has(#compare-slot:not([hidden])) #score { font-size: 3.2em; }
+  #result:has(#compare-slot:not([hidden])) #result-detail { margin-top: .16em; line-height: 1; }
+  #result:has(#compare-slot:not([hidden])) .heading { margin-block: .5cqh; }
+  #result:has(#compare-slot:not([hidden])) .bottom { flex-shrink: 0; margin-top: .55cqh; }
+}
 .tool-panel {
   --edge-size: 2px;
   width: min(94vw,109svh,860px);
@@ -814,6 +928,8 @@ button:hover:is(.part,#finish), #slots button:hover { border-color: #fee3a5; }
   #share-dialog { width: min(94vw,90svh); }
 }
 @media (max-height: 519px) and (min-aspect-ratio: 6/5) {
+  #history-dialog #comparison :is(th,td) { padding-block: .16em; }
+  #history-table { margin: .32em 0; }
   #result:has(.first-finish) #score { font-size: 3.7em; }
   #preview-track svg { display: none; }
   .tool-panel { padding: .45em; width: min(92vw,138svh); }
@@ -1073,9 +1189,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       Preview track
     </button>
     <div id="status" hidden></div>
+    <div id="scan-readout" hidden>
+      <canvas id="scan-chip" width="40" height="40" aria-hidden="true"></canvas>
+      <div><span>On-device AI</span><strong id="scan-text"></strong></div>
+    </div>
     <button id="speed" hidden><span id="rate">1×</span></button>
     <button id="abort" hidden>Workshop</button>
-    <button id="help" hidden aria-label="Replay Pip's workshop tour"><canvas width="52" height="48" aria-hidden="true"></canvas>Help</button>
+    <div id="workshop-tools">
+      <button id="recent" hidden aria-haspopup="dialog" aria-label="Compare last two runs">Compare runs</button>
+      <button id="help" hidden aria-label="Replay Pip's workshop tour"><canvas width="52" height="48" aria-hidden="true"></canvas>Help</button>
+    </div>
     <section id="guide" hidden aria-label="Workshop tour">
       <canvas id="pip" width="52" height="48" aria-hidden="true"></canvas>
       <div class="guide-copy" aria-live="polite" aria-atomic="true">
@@ -1116,6 +1239,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <button data-record="cheapest">Lowest cost<strong id="cheapest"></strong></button>
         <button data-record="reserve">Best charge<strong id="reserve"></strong></button>
       </section>
+      <div id="compare-slot" hidden>
+        <table id="comparison" aria-label="Last two completed runs">
+          <thead><tr>
+            <th scope="col"><button id="compare-mode" aria-controls="compare-rows">Parts</button></th>
+            <th scope="col">Previous</th>
+            <th scope="col" id="compare-latest">This run</th>
+          </tr></thead>
+          <tbody id="compare-rows"></tbody>
+        </table>
+      </div>
       <div id="loadout"></div>
       <div id="run-stats"></div>
       <div class="bottom">
@@ -1130,6 +1263,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <button id="return">Back to workshop</button>
     </section>
   </aside>
+  <dialog class="tool-panel" id="history-dialog" aria-labelledby="history-title">
+    <div class="stripes"></div>
+    <div class="tool-heading">
+      <h2 id="history-title">Last two runs</h2>
+      <form method="dialog"><button aria-label="Close comparison" autofocus>×</button></form>
+    </div>
+    <div id="history-table"></div>
+    <form method="dialog"><button class="primary">Back to workshop</button></form>
+  </dialog>
   <dialog class="tool-panel" id="preview-dialog" aria-labelledby="preview-title">
     <div class="stripes"></div>
     <div class="tool-heading">
@@ -1336,7 +1478,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     if(run.distance>=course.curtain && !run.curtainRecognized) {
       run.distance=course.curtain;
-      end(run,"curtain","Stopped at the curtain","Eco mistook it for a wall. Halden H2 Vision needs one scan. Try a faster scan with Rapid or an earlier view with springs.");
+      end(run,"curtain","Stopped at the curtain","The scan was still running. Try a chip that needs fewer passes or jump to see the curtain earlier.");
       return;
     }
     if(run.distance>=course.curtain+8 && run.scan?.target==="curtain") run.scan=null;
@@ -2409,6 +2551,7 @@ const Factory = (() => {
     cut(x-5,y+r-6,11,11,2,ink);
     box(x-1,y+r-5,3,5,"#ffce40");
     box(x-1,y+r+1,3,2,"#ffce40");
+    return {x:x-r,y,w:r*2,h:r*2};
   }
 
   function channel(left,right,tick,front) {
@@ -2567,7 +2710,68 @@ const Factory = (() => {
     ctx=previous;
   }
 
-  function drawRun(width,state,time,available) {
+  const scanColors={lite:"#8fff95",core:"#3cf6ff",pro:"#d49bff"};
+
+  // Use the simulation clock so every sweep is one actual recognition pass.
+  function scanFrame(state) {
+    const scan=state.scan;
+    if(!scan || scan.complete || state.result) return null;
+    const progress=(state.tick-scan.start)*scan.passes/(scan.end-scan.start);
+    const pass=Math.floor(progress);
+    const phase=progress-pass;
+    const chip=state.build.chip;
+    return {chip,pass:pass+1,phase,color:scanColors[chip]};
+  }
+
+  function scanBeam(scan,bounds,pose,scale,reduced) {
+    const {chip,color,phase,pass}=scan;
+    const {x,y,h}=bounds;
+    const angle=pose.slope;
+    const lensX=snap(pose.x+(35*Math.cos(angle)+50*Math.sin(angle))*scale);
+    const lensY=snap(pose.y+(35*Math.sin(angle)-50*Math.cos(angle))*scale);
+    const sweep=chip==="lite"?Math.floor(phase*12)/12:phase;
+    const amount=reduced ? .5 : pass%2 ? sweep : 1-sweep;
+    const beamY=snap(y+h*amount);
+    const length=Math.max(1,x-lensX,Math.abs(beamY-lensY));
+    // Eco samples in steps, Vision focuses to a point, Rapid leaves paired trails.
+    const spread=chip==="lite"?13:chip==="core"?5:8;
+    for(let i=0;i<length;i++) {
+      const t=i/length;
+      const mid=lensY+(beamY-lensY)*t;
+      const half=spread*t;
+      const px=lensX+(x-lensX)*t;
+      box(px,mid-half,1,1+2*half,color+"32");
+      if(chip!=="lite" || i%6<4) box(px,mid,1,1,color);
+      if(chip==="pro") for(const side of [-1,1]) box(px,mid+side*half*.7,1,1,color+"d0");
+      if(chip==="core" && i%12<3) box(px,mid-1,1,3,"#efffff");
+    }
+    return beamY;
+  }
+
+  function scanOverlay(scan,bounds,beamY,reduced) {
+    const {chip,color,phase,pass}=scan;
+    const {x,y,w,h}=bounds;
+    const pad=chip==="core" && !reduced ? 2+snap((1-phase)*7):3;
+    const corners=chip==="core"?"#ffcd4b":color;
+    for(const dx of [-1,1]) for(const dy of [-1,1]) {
+      const a=dx===1?x+w+pad:x-pad,b=dy===1?y+h+pad:y-pad;
+      box(a-(dx===1?6:0),b,8,2,corners);
+      box(a,b-(dy===1?6:0),2,8,corners);
+    }
+    box(x-2,beamY-3,w+4,7,color+"63");
+    box(x-2,beamY-1,w+4,3,color);
+    box(x-2,beamY,w+4,1,"#ffffff");
+    if(chip==="lite") {
+      for(let i=0;i<w;i+=6) box(x+i,beamY-1,2,3,"#236440");
+    } else if(chip==="pro") {
+      for(const trail of [5,9]) box(x,beamY+(pass%2?-trail:trail),w,1,color);
+    } else {
+      box(x+w/2-1,beamY-5,3,11,"#ffffff");
+      light(x+w/2,beamY,14,color+"80");
+    }
+  }
+
+  function drawRun(width,state,time,available,reduced) {
     const {gate,crest,finish,curtain,drop,water,bank}=RoverSim.course;
     const at=state.distance;
     const opening=!state.build.battery;
@@ -2609,12 +2813,6 @@ const Factory = (() => {
     const curtainTop=road-snap(152*scale);
     const pitch=Math.max(5,snap(scale*11));
     const curtainWidth=pitch*5;
-    let scanY;
-    if(state.scan?.target==="curtain" && !state.scan.complete && !code) {
-      const progress=(state.tick-state.scan.start)/(state.scan.end-state.scan.start);
-      const sweep=.5-.5*Math.cos(tau*progress);
-      scanY=curtainTop+6+snap((terrain(curtainX+curtainWidth/2)-curtainTop-17)*sweep);
-    }
     stripCurtain(curtainX,curtainTop,pitch,unit,center,scale,terrain,state,false);
     courseMarker(pos(crest),ground(crest),"checkpoint",7);
     const finishX=pos(finish)+nose;
@@ -2622,7 +2820,7 @@ const Factory = (() => {
     if(state.previousBest && state.previousBest!==finish && Math.abs(at-state.previousBest)>5) {
       courseMarker(pos(state.previousBest),ground(state.previousBest),"best",18);
     }
-    dropZone(pos(drop),state,scale,age);
+    const crate=dropZone(pos(drop),state,scale,age);
     const spin=at*1.42+(slip?.spin??0)+coast/(16*scale);
     const braking=state.gateOpen && state.build.chip!=="pro" && at<gate+2;
     const impact=isCrash(code);
@@ -2657,17 +2855,13 @@ const Factory = (() => {
       contactShadow(scale);
       ctx.restore();
     }
-    if(state.scan && !state.scan.complete && !code) {
-      const lensX=pose.x+snap(35*scale),lensY=pose.y-snap(50*scale);
-      const target=state.scan.target;
-      const tx=target==="gate"?pos(gate)+nose:target==="drop"?pos(drop):curtainX;
-      const ty=target==="gate"?road-42:target==="curtain"?scanY:road-3;
-      const length=Math.max(1,tx-lensX);
-      for(let i=0;i<length;i++) {
-        const mid=lensY+(ty-lensY)*i/length;
-        box(lensX+i,mid-i*.18,1,1+i*.36,"#49f9fb39");
-        box(lensX+i,mid+(target==="curtain"?0:i*Math.sin(time/95)*.16),1,1,"#5af9fb");
-      }
+    const scan=scanFrame(state);
+    let bounds,beamY;
+    if(scan) {
+      bounds=state.scan.target==="gate"?{x:pos(gate)+nose,y:road-95,w:27,h:88}:
+        state.scan.target==="drop"?crate:
+        {x:curtainX,y:curtainTop+5,w:curtainWidth,h:terrain(curtainX+curtainWidth/2)-curtainTop-12};
+      if(bounds) beamY=scanBeam(scan,bounds,pose,scale,reduced);
     }
     ctx.save();
     ctx.translate(snap(pose.x-kick*10*scale),snap(pose.y-1));
@@ -2684,12 +2878,18 @@ const Factory = (() => {
     ctx.scale(scale,scale);
     const charge=opening ? 0 : state.charge/RoverSim.batteries[state.build.battery].charge;
     drawRover(state.build,charge,time,spin,null,inflate);
+    if(scan) {
+      const pulse=reduced?0:Math.sin(Math.PI*scan.phase);
+      const pack=packWidth(state.build.battery);
+      const top=state.build.battery==="standard"?-82:-86;
+      const x=-16-Math.floor(pack/2);
+      box(x,top,pack,2,scan.color);
+      light(-16,top+8,18+snap(pulse*10),scan.color+"66");
+      light(35,-50,16+snap(pulse*9),scan.color+"94");
+    }
     ctx.restore();
     stripCurtain(curtainX,curtainTop,pitch,unit,center,scale,terrain,state,true);
-    if(scanY!==undefined) {
-      box(curtainX-2,scanY-2,curtainWidth+4,5,"#6cffff68");
-      box(curtainX-2,scanY,curtainWidth+4,1,"#f0ffff");
-    }
+    if(bounds) scanOverlay(scan,bounds,beamY,reduced);
     if(struck) {
       dropZone(pos(drop),state,scale,age);
       explosion(pos(drop),road-59*scale,scale,age);
@@ -2712,12 +2912,12 @@ const Factory = (() => {
     }
   }
 
-  function render(canvas,available,build,slot,state,time) {
+  function render(canvas,available,build,slot,state,time,reduced=false) {
     const width=canvas.width;
     ctx=canvas.getContext("2d");
     ctx.imageSmoothingEnabled=false;
     if(state) {
-      drawRun(width,state,time,available);
+      drawRun(width,state,time,available,reduced);
       return;
     }
     const center=snap(available*.465);
@@ -2747,7 +2947,7 @@ const Factory = (() => {
     ctx.restore();
     ctx=previous;
   }
-  return {icon,brandIcon,runPalette,render,preview,artHeight,progressIcons,settleTime,showcase};
+  return {icon,brandIcon,runPalette,render,preview,scanFrame,artHeight,progressIcons,settleTime,showcase};
 })();
 </script>
 <script>
@@ -3233,6 +3433,10 @@ const canvas = get("track");
 const game = get("game");
 const saveKey="rover-run.progress.v2";
 const previousKey="rover-run.progress.v1";
+const outcomes={
+  finish:"Cleared",battery:"No power",grip:"No grip",curtain:"Curtain",
+  crate:"Crushed",late:"Clipped",sunk:"Sank"
+};
 function loadProgress() {
   try {
     const data=JSON.parse(localStorage.getItem(saveKey)??localStorage.getItem(previousKey));
@@ -3259,7 +3463,10 @@ function loadProgress() {
     // Earlier saves have personal bests but no history of attempts.
     const firstClear=wins.length && attempts && validRun(data.firstClear) &&
       data.firstClear.distance===RoverSim.course.finish ? data.firstClear : null;
-    return chosen?{build:{...chosen},best,records,attempts,firstClear}:null;
+    const recent=Array.isArray(data.recent)?data.recent.slice(-2).filter(r=>
+      validRun(r) && Object.hasOwn(outcomes,r.code) && r.tick>0 &&
+      r.charge>=0 && r.charge<=batteries[r.build.battery].charge):[];
+    return chosen?{build:{...chosen},best,records,attempts,firstClear,recent}:null;
   } catch { return null; }
 }
 
@@ -3267,7 +3474,7 @@ const savedGame=loadProgress();
 const build=savedGame?.build??{...RoverSim.starter};
 function saveProgress() {
   // Offline previews may block storage. In that case the current session still works.
-  try { localStorage.setItem(saveKey,JSON.stringify({build,best,records,attempts,firstClear})); } catch {}
+  try { localStorage.setItem(saveKey,JSON.stringify({build,best,records,attempts,firstClear,recent})); } catch {}
 }
 
 function points(amount) {
@@ -3332,6 +3539,7 @@ let best=savedGame?.best??null;
 let attempts=savedGame?.attempts??0;
 let firstClear=savedGame?.firstClear??null;
 const records=savedGame?.records??{};
+const recent=savedGame?.recent??[];
 let selectedRun=null;
 let playback=1;
 let accumulator=0;
@@ -3579,6 +3787,7 @@ function switchView(next) {
   get("callout").hidden=view!=="workshop" || activeSlot!=="chip" || build.chip!=="empty";
   get("result").hidden=view!=="result" && view!=="summary";
   get("preview-track").hidden=view!=="workshop";
+  get("recent").hidden=view!=="workshop" || recent.length<2;
   get("share-best").hidden=view!=="workshop" || !records.fastest;
   const canShare=view==="summary"?!!records.fastest:view==="result" && run.result.code==="finish";
   get("finish").hidden=view==="summary" || canShare;
@@ -3588,6 +3797,8 @@ function switchView(next) {
   get("abort").hidden=opening || !driving;
   get("hud").hidden=opening || !driving;
   get("status").hidden=opening || !driving;
+  get("scan-readout").hidden=true;
+  get("hud").removeAttribute("data-scan");
   get("record").hidden=!best || (!driving && (view!=="workshop" || !!records.fastest));
   sizeTrack();
 }
@@ -3597,6 +3808,9 @@ function finishRun() {
   const faster=cleared && records.fastest && run.tick<records.fastest.tick;
   const improved=!best || run.distance>best.distance || faster;
   const entry={distance:run.distance,build:{...run.build},charge:run.charge,tick:run.tick};
+  // Compare consecutive tests, even if neither was a personal best.
+  recent.push({...entry,code:run.result.code});
+  if(recent.length>2) recent.shift();
   if(improved) best=entry;
   if(cleared) {
     if(!records.fastest) firstClear=entry;
@@ -3614,10 +3828,10 @@ function finishRun() {
       attempts<target?"Challenge won!":attempts===target?"Score matched!":"Course cleared";
     get("best").textContent="Target "+target+(target===1?" try":" tries");
   }
-  get("score").textContent=displayDistance(run.distance);
+  get("score").textContent=reportDistance(entry);
   get("result-title").textContent=run.result.title;
   get("result-detail").textContent=run.result.detail;
-  showBuild(run);
+  showBuild(entry,null,recent.length===2);
   switchView("result");
   get("result-title").focus({preventScroll:true});
 }
@@ -3626,7 +3840,44 @@ function batteryPercent(entry) {
   return Math.round(100*entry.charge/batteries[entry.build.battery].charge);
 }
 
-function showBuild(entry,category) {
+function reportDistance(entry) {
+  return Number(entry.distance.toFixed(1))+" m";
+}
+
+function compareRuns(showParts=false) {
+  const button=get("compare-mode");
+  button.textContent=showParts?"Stats":"Parts";
+  button.setAttribute("aria-label",showParts?"Compare results":"Compare installed parts");
+  const body=get("compare-rows");
+  body.replaceChildren();
+  function row(label,value,field) {
+    const tr=element("tr");
+    const heading=element("th","",label);
+    heading.scope="row";
+    tr.append(heading);
+    for(const entry of recent) {
+      const cell=element("td");
+      if(field) cell.append(icon(field,entry.build[field],true));
+      cell.append(value(entry));
+      if(label==="Result") cell.dataset.cleared=entry.code==="finish";
+      tr.append(cell);
+    }
+    body.append(tr);
+  }
+  for(const [field,group] of Object.entries(parts)) {
+    if(field==="chip" || showParts) row(group.slot,r=>group.items[r.build[field]].short,field);
+  }
+  if(!showParts) {
+    row("Distance",reportDistance);
+    row("Run time",r=>(r.tick*step).toFixed(2)+" s");
+    row("Charge left",r=>batteryPercent(r)+"%");
+  }
+  row("Build cost",r=>points(cost(r.build)));
+  if(!showParts) row("Result",r=>outcomes[r.code]);
+  button.onclick=()=>compareRuns(!showParts);
+}
+
+function showBuild(entry,category,compare=false) {
   const saved=entry.build;
   const batteryLeft=batteryPercent(entry);
   const cleared=entry.distance>=RoverSim.course.finish;
@@ -3645,8 +3896,15 @@ function showBuild(entry,category) {
       button.setAttribute("aria-pressed",button.dataset.record===category);
     }
   }
-  get("run-stats").textContent=batteryLeft+"% battery left";
-  showParts(saved,get("loadout"));
+  get("compare-slot").hidden=!compare;
+  get("loadout").hidden=get("run-stats").hidden=compare;
+  if(compare) {
+    get("compare-latest").textContent="This run";
+    compareRuns();
+  } else {
+    get("run-stats").textContent=batteryLeft+"% battery left";
+    showParts(saved,get("loadout"));
+  }
 }
 
 function showParts(saved,container) {
@@ -3682,6 +3940,7 @@ function launch() {
   run=createRun(build);
   run.previousBest=best?.distance;
   switchView("run");
+  Factory.icon(get("scan-chip"),"chip",build.chip,true);
   get("abort").textContent="Workshop";
   get("return").textContent="Back to workshop";
   showParts(build,get("live-parts"));
@@ -3716,7 +3975,7 @@ function showBest(category) {
   const labels={fastest:"Fastest build",cheapest:"Lowest cost",reserve:"Most charge left"};
   get("report").textContent=labels[category]||"Best distance";
   get("best").textContent="";
-  get("score").textContent=displayDistance(selectedRun.distance);
+  get("score").textContent=reportDistance(selectedRun);
   get("result-title").textContent=selectedRun.distance>=RoverSim.course.finish?"Course cleared":"Best build";
   get("result-detail").textContent="Use this build to try another combination in the workshop.";
   showBuild(selectedRun,category);
@@ -3746,6 +4005,13 @@ function firstRun() {
 get("start").onclick=()=>build.chip==="empty"?firstRun():enterWorkshop();
 get("quick-build").onclick=()=>enterWorkshop();
 get("preview-track").onclick=()=>TrackPreview.open(build);
+get("recent").onclick=()=>{
+  get("history-table").append(get("comparison"));
+  get("compare-latest").textContent="Latest";
+  compareRuns();
+  get("history-dialog").showModal();
+};
+get("history-dialog").onclose=()=>get("compare-slot").append(get("comparison"));
 get("share-score").onclick=get("share-best").onclick=()=>{
   const entry=firstClear??records.fastest;
   RoverShare.open(entry,firstClear?attempts:null,batteryPercent(entry));
@@ -3758,6 +4024,7 @@ get("reset-game").onclose=()=>{
   best=null;
   attempts=0;
   firstClear=null;
+  recent.length=0;
   for(const key of Object.keys(records)) delete records[key];
   firstRun();
 };
@@ -3797,6 +4064,31 @@ for(const button of get("records").children) {
   button.onclick=()=>showBest(button.dataset.record);
 }
 
+function updateScanner() {
+  const scan=Factory.scanFrame(run);
+  const readout=get("scan-readout");
+  const hud=get("hud");
+  // Keep the pass count visible until the rover drives through the obstacle.
+  const confirmed=!run.result && run.scan?.complete && run.scan.target!=="drop";
+  readout.hidden=!scan && !confirmed;
+  get("status").hidden=!readout.hidden;
+  if(scan) {
+    get("course").style.setProperty("--beam",scan.color);
+    hud.dataset.scan=scan.chip;
+    const pulse=lowMotion.matches ? .6 : Math.sin(scan.phase*Math.PI);
+    hud.style.setProperty("--pulse",pulse.toFixed(2));
+  } else if(hud.hasAttribute("data-scan")) {
+    hud.removeAttribute("data-scan");
+  }
+  if(readout.hidden) return;
+  const chip=parts.chip.items[run.build.chip].short;
+  const count=run.scan.passes;
+  const phase=scan?"Scan "+scan.pass+(count>1?" of "+count:""):count+(count===1?" scan":" scans");
+  const label=chip+" · "+phase;
+  readout.classList.toggle("confirmed",!!confirmed);
+  if(get("scan-text").textContent!==label) get("scan-text").textContent=label;
+}
+
 function updateHud() {
   const progress=get("progress");
   const fraction=Math.min(1,run.distance/RoverSim.course.finish);
@@ -3807,23 +4099,16 @@ function updateHud() {
     get("percent").textContent=whole+"%";
   }
   if (opening) return;
+  updateScanner();
   const percent=Math.round(100*run.charge/batteries[run.build.battery].charge);
   const distance=displayDistance(run.distance);
   const charge=percent+"%";
   let status="Driving";
   if(run.jump?.rocket) status="Rocket jump!";
   else if(run.boosting) status="Boost!";
-  else if(run.scan?.target==="curtain") {
-    const count=run.scan.passes;
-    status=run.curtainRecognized
-      ?parts.chip.items[run.build.chip].short+" · "+count+(count===1?" scan":" scans")
-      :"Scanning";
-  }
   else if(run.drop && !run.drop.landed) status="Incoming!";
   else if(run.floating) status="Floating";
   else if(run.jump) status="Jump!";
-  else if(run.gateOpen && run.build.chip!=="pro" && run.distance<RoverSim.course.gate+2) status="Braking";
-  else if(run.scan && !run.scan.complete && run.build.chip!=="empty") status="Scanning";
   else if(run.distance>=RoverSim.course.crest && run.distance<RoverSim.course.crest+6) status="Checkpoint";
   if(get("status").textContent!==status) get("status").textContent=status;
   if(get("distance").textContent!==distance) get("distance").textContent=distance;
@@ -3878,7 +4163,7 @@ function frame(now) {
   const effects=run?.result && age<Math.max(duration,900);
   if(needsPaint || (!lowMotion.matches && (effects || (view==="workshop" && now-lastPaint>90)))) {
     Factory.render(canvas,available,view==="summary"?selectedRun.build:build,view==="summary"?null:activeSlot,
-      view==="summary"?null:run,lowMotion.matches?(run?.effectStart??0)+Math.max(duration,900):now);
+      view==="summary"?null:run,lowMotion.matches?(run?.effectStart??0)+Math.max(duration,900):now,lowMotion.matches);
     lastPaint=now;
     needsPaint=false;
   }

@@ -148,7 +148,7 @@
     }
     if(run.distance>=course.curtain && !run.curtainRecognized) {
       run.distance=course.curtain;
-      end(run,"curtain","Stopped at the curtain","Eco mistook it for a wall. Halden H2 Vision needs one scan. Try a faster scan with Rapid or an earlier view with springs.");
+      end(run,"curtain","Stopped at the curtain","The scan was still running. Try a chip that needs fewer passes or jump to see the curtain earlier.");
       return;
     }
     if(run.distance>=course.curtain+8 && run.scan?.target==="curtain") run.scan=null;
