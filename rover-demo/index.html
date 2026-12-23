@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>Halden Microsystems’s Rover Run</title>
+  <title>Halden’s Rover Run</title>
   <link rel="stylesheet" href="workshop.css">
   <script src="simulation.js" defer></script>
   <script src="factory.js" defer></script>
@@ -20,16 +20,15 @@
       <div id="title-copy">
         <div id="studio" class="brand"><canvas aria-hidden="true"></canvas><strong>Halden</strong> Microsystems’s</div>
         <canvas id="wordmark" role="img" aria-label="Rover Run"></canvas>
-        <p id="mission">Build a rover. Reach 150 m on one charge.</p>
+        <p id="mission"></p>
       </div>
       <div id="title-actions">
-        <button class="primary" id="start"><i></i><span id="start-label">Start run</span></button>
-        <button id="new-game" hidden>New game</button>
+        <button class="primary" id="start"><i></i>Play</button>
       </div>
     </section>
     <header>
       <div class="brand"><canvas aria-hidden="true"></canvas><strong>Halden</strong> Microsystems</div>
-      <h1 aria-label="Halden Microsystems’s Rover Run">Rover Run</h1>
+      <h1 aria-label="Halden Microsystems’s Rover Run"><canvas id="workshop-wordmark" aria-hidden="true"></canvas></h1>
     </header>
     <div id="progress" role="progressbar" aria-label="Course completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
       <span id="percent">0%</span>
@@ -75,10 +74,7 @@
     <div class="stripes"></div>
     <section id="workshop" aria-label="Rover workshop" hidden>
       <div id="slots" role="group" aria-label="Part categories"></div>
-      <div class="heading">
-        <h2 id="part-title"></h2>
-        <span class="note">Illustrative specs</span>
-      </div>
+      <h2 class="heading" id="part-title"></h2>
       <p id="feedback" role="status"></p>
       <div id="choices" role="group" aria-labelledby="part-title"></div>
       <div class="bottom">
@@ -109,7 +105,6 @@
     <div id="result-actions">
       <button id="edit" class="primary">Modify rover</button>
       <button id="recent" aria-haspopup="dialog" hidden>Compare runs</button>
-      <button id="skip-intro" hidden>Skip tour</button>
     </div>
   </section>
   <dialog class="tool-panel" id="history-dialog" aria-labelledby="history-title">
@@ -130,25 +125,11 @@
     </div>
     <form method="dialog"><button class="primary">Back to results</button></form>
   </dialog>
-  <dialog class="tool-panel" id="preview-dialog" aria-labelledby="preview-title">
-    <div class="stripes"></div>
-    <div class="tool-heading">
-      <h2 id="preview-title">Track preview</h2>
-      <span id="scout-distance"></span>
-      <form method="dialog"><button aria-label="Close track preview" autofocus>×</button></form>
-    </div>
-    <div id="scout-view">
-      <canvas id="scout" aria-label="View of the track at the selected distance"></canvas>
-      <span id="scout-name"></span>
-    </div>
+  <dialog id="preview-dialog" aria-label="Track preview">
+    <canvas id="scout" aria-label="View of the track at the selected distance"></canvas>
     <div class="scrubber">
-      <button id="flyover">Play</button>
-      <input id="seek" type="range" min="0" step="0.5" value="0" aria-label="Preview distance in metres">
-    </div>
-    <div id="landmarks" role="group" aria-label="Jump to an obstacle"></div>
-    <div class="tool-footer">
-      <span>Previewing is free. Only runs count.</span>
-      <form method="dialog"><button class="primary">Back to workshop</button></form>
+      <form method="dialog"><button id="preview-back" autofocus>Back</button></form>
+      <input id="seek" type="range" min="0" step="0.5" value="0" aria-label="Look ahead on the track">
     </div>
   </dialog>
   <dialog class="tool-panel" id="share-dialog" aria-labelledby="share-title">
@@ -165,14 +146,6 @@
       <a id="save-card" download="rover-run-score.png">Save PNG</a>
     </div>
     <p id="share-status" role="status"></p>
-  </dialog>
-  <dialog id="reset-game" aria-labelledby="reset-title">
-    <h2 id="reset-title">Start over?</h2>
-    <p>This resets your rover, attempts and run history on this device.</p>
-    <form method="dialog">
-      <button value="cancel" autofocus>Keep progress</button>
-      <button value="reset">Start over</button>
-    </form>
   </dialog>
 </main>
 </body>

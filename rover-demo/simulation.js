@@ -32,6 +32,9 @@
     dropScan:89, drop:98, water:118, bank:137, finish:150
   };
   const budget=12;
+  // A chip that misreads the curtain as a door brakes toward it, then pays
+  // extra power to get back up to speed if a later scan corrects the read.
+  const restartAccel=6, restartDraw=6;
   const step=1/120;
   const cruise=6.4;
 
@@ -56,7 +59,7 @@
     return {
       build:{...build}, distance:0, charge:batteries[build.battery]?.charge??0,
       tick:0, result:null, scan:null, gateOpen:false, curtainRecognized:false,
-      jump:null, drop:null, boosting:false, floating:false
+      jump:null, drop:null, boosting:false, floating:false, brake:null, falseStops:0
     };
   }
 
@@ -82,9 +85,16 @@
         const cluesNeeded=run.jump?2:3;
         const passes=target==="curtain"?Math.ceil(cluesNeeded/chip.accuracy):1;
         run.scan={target,passes,start:run.tick,end:run.tick+Math.ceil(passes*chip.scan/step),complete:false};
+        // The first pass of a chip that needs more than one reads the curtain as a door.
+        if(target==="curtain" && passes>1) run.scan.misreadAt=run.tick+Math.ceil(chip.scan/step);
       }
     }
     const scan=run.scan;
+    if(scan && scan.misreadAt && !scan.misread && run.tick>=scan.misreadAt) {
+      scan.misread=true;
+      run.falseStops++;
+      run.brake={v:null,stopAt:course.curtain};
+    }
     if(!scan || scan.complete || run.tick<scan.end) return;
     scan.complete=true;
     if(scan.target==="gate") run.gateOpen=true;
@@ -134,6 +144,26 @@
     if(run.jump) speed=run.jump.rocket?12:11;
     else if(run.boosting) speed=assist?8:rocket.speed;
     if(run.floating) speed=floats[build.float].speed;
+    if(run.brake && !run.jump) {
+      const brake=run.brake;
+      if(brake.v===null) {
+        // Brake evenly so the rover would come to rest at the curtain.
+        brake.v=speed;
+        brake.decel=speed*speed/(2*Math.max(.05,brake.stopAt-d));
+      }
+      if(!run.curtainRecognized) brake.v=Math.max(0,brake.v-brake.decel*step);
+      else {
+        brake.v+=restartAccel*step;
+        run.charge=Math.max(0,run.charge-restartDraw*step);
+      }
+      if(brake.v>=speed) run.brake=null;
+      else speed=brake.v;
+      if(!run.curtainRecognized && (brake.v<=0 || d>=brake.stopAt)) {
+        run.distance=Math.min(d,course.curtain);
+        end(run,"curtain","False alarm at the curtain","Your chip read the curtain as a closed door and stopped to wait. A more accurate chip, or a jump for a better view, reads it correctly.");
+        return;
+      }
+    }
     run.distance+=speed*step;
     if(run.distance>=course.gate && !run.gateOpen) {
       run.distance=course.gate;
@@ -148,7 +178,7 @@
     }
     if(run.distance>=course.curtain && !run.curtainRecognized) {
       run.distance=course.curtain;
-      end(run,"curtain","Stopped at the curtain","The scan was still running. Try a chip that needs fewer passes or jump to see the curtain earlier.");
+      end(run,"curtain","False alarm at the curtain","Your chip read the curtain as a closed door and stopped to wait. A more accurate chip, or a jump for a better view, reads it correctly.");
       return;
     }
     if(run.distance>=course.curtain+8 && run.scan?.target==="curtain") run.scan=null;

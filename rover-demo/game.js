@@ -3,50 +3,18 @@ const { chips, batteries, tires, boosters, floats, step, cost, budget, buildCost
 const get = id => document.getElementById(id);
 const canvas = get("track");
 const game = get("game");
-const saveKey="rover-run.progress.v2";
-const previousKey="rover-run.progress.v1";
+const build={...RoverSim.starter};
 const outcomes={
-  finish:"Cleared",battery:"No power",grip:"No grip",curtain:"Curtain",
-  crate:"Crushed",late:"Clipped",sunk:"Sank"
+  finish:"Cleared",battery:"No power",grip:"No grip",
+  crate:"Crushed",late:"Clipped",sunk:"Sank",curtain:"False stop"
 };
-function loadProgress() {
-  try {
-    const data=JSON.parse(localStorage.getItem(saveKey)??localStorage.getItem(previousKey));
-    if(!data) return null;
-    // Import previous designs and records that qualify under the new limit.
-    const validBuild=b=>b && b.chip!=="empty" && Object.entries(RoverSim.slots)
-      .every(([field,options])=>Object.hasOwn(options,b[field])) && cost(b)<=budget;
-    const validRun=r=>
-      r && validBuild(r.build) && Number.isFinite(r.distance) && r.distance>0 &&
-      r.distance<=RoverSim.course.finish && Number.isFinite(r.charge) && Number.isSafeInteger(r.tick);
-    // Import the first clear from older saves without inventing an attempt count.
-    const runs=[data.firstClear,data.best,...Object.values(data.records??{})].filter(validRun);
-    const firstClear=runs.find(r=>r.distance===RoverSim.course.finish)??null;
-    const best=runs.sort((a,b)=>b.distance-a.distance)[0];
-    const current=data.build??data.garage?.build;
-    const chosen=validBuild(current)?current:best?.build;
-    const attempts=Number.isSafeInteger(data.attempts) && data.attempts>0?data.attempts:0;
-    const recent=Array.isArray(data.recent)?data.recent.slice(-2).filter(r=>
-      validRun(r) && Object.hasOwn(outcomes,r.code) && r.tick>0 &&
-      r.charge>=0 && r.charge<=batteries[r.build.battery].charge):[];
-    return chosen?{build:{...chosen},best,attempts,firstClear,recent}:null;
-  } catch { return null; }
-}
-
-const savedGame=loadProgress();
-const build=savedGame?.build??{...RoverSim.starter};
-function saveProgress() {
-  // Offline previews may block storage. In that case the current session still works.
-  try { localStorage.setItem(saveKey,JSON.stringify({build,best,attempts,firstClear,recent})); } catch {}
-}
-
 function points(amount) {
   return amount+(amount===1?" pt":" pts");
 }
 
 const parts = {
   chip: {
-    slot:"Chip", title:"On-device AI", prompt:"Pick a chip to recognize obstacles.",
+    slot:"Chip", title:"On-device AI",
     data:chips,
     items:{
       empty:{name:"Empty socket",short:"Empty"},
@@ -56,7 +24,7 @@ const parts = {
     }
   },
   battery: {
-    slot:"Battery", title:"Battery packs", prompt:"More capacity keeps your chip running longer.",
+    slot:"Battery", title:"Battery packs",
     data:batteries,
     items:{
       standard:{name:"Standard",short:"Stock",plus:"Included with rover",minus:"Shortest range"},
@@ -65,7 +33,7 @@ const parts = {
     }
   },
   tires: {
-    slot:"Wheels", title:"Wheel sets", prompt:"Climb the slope or launch over it.",
+    slot:"Wheels", title:"Wheel sets",
     data:tires,
     items:{
       standard:{name:"Standard tires",short:"Stock",plus:"Fast rocket climb",minus:"Need uphill thrust"},
@@ -74,7 +42,7 @@ const parts = {
     }
   },
   booster: {
-    slot:"Rockets", title:"Rocket boosters", prompt:"Rockets help stock tires climb and dodge at X.",
+    slot:"Rockets", title:"Rocket boosters",
     data:boosters,
     items:{
       none:{name:"No booster",short:"None",plus:"Saves power",minus:"Cannot dodge crates"},
@@ -83,7 +51,7 @@ const parts = {
     }
   },
   float: {
-    slot:"Float", title:"Water crossing", prompt:"No float? Springs + twin rockets jump water.",
+    slot:"Float", title:"Water crossing",
     data:floats,
     items:{
       none:{name:"No float",short:"None",plus:"Fastest with a jump",minus:"Sinks without one"},
@@ -97,10 +65,10 @@ let view="title";
 let activeSlot="chip";
 let opening=true;
 let run=null;
-let best=savedGame?.best??null;
-let attempts=savedGame?.attempts??0;
-let firstClear=savedGame?.firstClear??null;
-const recent=savedGame?.recent??[];
+let best=null;
+let attempts=0;
+let firstClear=null;
+const recent=[];
 let playback=1;
 let accumulator=0;
 let lastTime=0;
@@ -109,6 +77,8 @@ let available=0;
 let needsPaint=true;
 const lowMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
 let lesson=0;
+// Step 4 is the short welcome shown on first entry; steps 1-3 are the full tour on the help button.
+const WELCOME=4;
 let lastPortrait=0;
 const powerSegments=12;
 
@@ -131,22 +101,23 @@ function guideText() {
     null,
     ["Scanner",build.chip==="empty"?"Pick any chip. It scans for doors right on the rover.":"Compare the green bars for speed, energy efficiency and accuracy."],
     ["Build budget",hints[activeSlot]],
-    ["Test run","Hit Run to test your build. Tap the speed button during a run to fast-forward."]
+    ["Test run","Hit Run to test your build. Tap the speed button during a run to fast-forward."],
+    ["Workshop","Welcome to the workshop! Add parts to your rover here. Each part costs points, and you have "+budget+" to spend."]
   ];
   const [title,body]=lessons[lesson];
   get("lesson").textContent=title;
   get("instruction").textContent=body;
-  get("step-count").textContent=lesson+" / 3";
+  get("step-count").textContent=lesson===WELCOME?"":lesson+" / 3";
   get("next-step").hidden=lesson===1 && build.chip==="empty";
-  get("next-step").textContent=lesson===3?"Got it":"Next";
-  get("skip-tour").hidden=lesson===3;
+  get("next-step").textContent=lesson>=3?"Got it":"Next";
+  get("skip-tour").hidden=lesson>=3;
 }
 
 function setLesson(stepNumber,slot) {
   lesson=stepNumber;
   if(lesson) {
     game.dataset.guide=lesson;
-    activeSlot=slot || [null,"chip","tires",activeSlot][lesson];
+    activeSlot=slot || [null,"chip","tires",activeSlot,"chip"][lesson];
     guideText();
     drawPip(performance.now());
   } else {
@@ -155,13 +126,13 @@ function setLesson(stepNumber,slot) {
   get("guide").hidden=!lesson;
   get("help").hidden=!!lesson || view!=="workshop";
   updateWorkshop();
-  const focus=lesson===3?get("run"):get("slots").querySelector('[aria-pressed="true"]');
+  const focus=lesson===3?get("run"):lesson===WELCOME?get("next-step"):get("slots").querySelector('[aria-pressed="true"]');
   focus.focus({preventScroll:true});
   sizeTrack();
 }
 
 function nextLesson() {
-  setLesson(lesson===3?0:lesson+1);
+  setLesson(lesson>=3?0:lesson+1);
 }
 
 function element(tag,className="",label="") {
@@ -196,13 +167,12 @@ function fit(key) {
     message(points(over)+" over budget. Swap out a pricier part.",true);
     return;
   }
-  saveProgress();
   if(lesson && lesson<3) {
     nextLesson();
     return;
   }
+  if(lesson===WELCOME) setLesson(0);
   updateWorkshop();
-  if(activeSlot==="chip" && key==="core") message("Halden H2 Vision spots curtains in one scan.");
 }
 
 const chipLabels=["Processor","Speed","Efficiency","Accuracy","Cost"];
@@ -299,7 +269,7 @@ function updateWorkshop() {
   meter(get("budget-bar"),used,budget);
   get("part-title").textContent=group.title;
   get("choices").dataset.field=activeSlot;
-  message(group.prompt);
+  message("");
   for(const tab of get("slots").children) {
     const field=tab.dataset.slot;
     const key=build[field];
@@ -337,10 +307,6 @@ function switchView(next) {
   game.dataset.view=view;
   const building=view==="workshop";
   const driving=view==="run";
-  if(view==="title") {
-    get("start-label").textContent=build.chip==="empty"?"Start run":"Continue";
-    get("new-game").hidden=build.chip==="empty";
-  }
   get("title-screen").hidden=view!=="title";
   get("console").hidden=get("workshop").hidden=!building;
   get("help").hidden=!building || !!lesson;
@@ -356,35 +322,37 @@ function switchView(next) {
 
 function finishRun() {
   const cleared=run.result.code==="finish";
-  const entry={distance:run.distance,build:{...run.build},charge:run.charge,tick:run.tick};
+  const entry={distance:run.distance,build:{...run.build},charge:run.charge,tick:run.tick,falseStops:run.falseStops};
   if(!opening) {
     recent.push({...entry,code:run.result.code});
     if(recent.length>2) recent.shift();
     if(!best || entry.distance>best.distance) best=entry;
     if(cleared && !firstClear) firstClear=entry;
-    saveProgress();
   }
 
   const result=get("result");
   result.dataset.outcome=opening?"intro":cleared?"win":"failure";
   const target=RoverShare.target;
-  let report="Pip  /  "+reportDistance(entry);
+  // The opening crash is scripted, so Pip speaks without a distance.
+  let report=opening?"Pip":"Pip  /  "+reportDistance(entry);
   let detail=run.result.detail;
   if(opening) {
     detail="Your rover missed the door. Fit a chip to scan for obstacles on board.";
   } else if(cleared) {
-    const verdict=!target || !attempts?"Finish line":attempts<target?"Challenge won!":
+    const verdict=!target?"Finish line":attempts<target?"Challenge won!":
       attempts===target?"Score matched!":"Target missed";
     report=verdict+"  /  "+reportDistance(entry);
-    detail=attempts===1?"You made it on your first try!":attempts?
-      "First finish in "+attempts+" attempts.":"You made it on one charge!";
+    detail=attempts===1?"You made it on your first try!":"First finish in "+attempts+" attempts.";
     get("chip-name").textContent=parts.chip.items[entry.build.chip].name;
     Factory.icon(get("win-chip"),"chip",entry.build.chip,true);
     get("win-charge").textContent=batteryPercent(entry)+"%";
     get("win-cost").textContent=cost(entry.build)+" / "+budget+" pts";
   } else {
     if(best.distance>entry.distance) report=reportDistance(entry)+"  /  Best "+reportDistance(best);
-    if(run.result.code==="battery" && entry.build.battery==="max") {
+    // Tie a dead battery back to the chip when a false alarm cost power on the way.
+    if(run.result.code==="battery" && run.falseStops) {
+      detail="Your chip braked for a door that wasn’t there, and restarting drained the battery. Try a more accurate chip.";
+    } else if(run.result.code==="battery" && entry.build.battery==="max") {
       detail=entry.build.booster==="twin"?
         "The max pack ran dry. Twin rockets use extra power on the hill. Try a single rocket.":
         "The max pack ran dry. Try a more efficient chip or cross the water faster.";
@@ -396,7 +364,6 @@ function finishRun() {
   get("win-stats").hidden=get("share-score").hidden=!cleared;
   get("edit").textContent=opening?"Open workshop":cleared?"Play again":"Modify rover";
   get("edit").classList.toggle("primary",!cleared);
-  get("skip-intro").hidden=!opening;
   get("recent").hidden=opening || recent.length<2;
   switchView("result");
   drawPip(performance.now());
@@ -439,6 +406,7 @@ function compareRuns(showParts=false) {
     row("Distance",reportDistance);
     row("Run time",r=>(r.tick*step).toFixed(2)+" s");
     row("Charge left",r=>batteryPercent(r)+"%");
+    row("False alarms",r=>String(r.falseStops));
   }
   row("Build cost",r=>points(cost(r.build)));
   if(!showParts) row("Result",r=>outcomes[r.code]);
@@ -447,19 +415,16 @@ function compareRuns(showParts=false) {
 
 function launch() {
   if(build.chip==="empty") {
-    if(lesson) setLesson(1);
-    else { activeSlot="chip"; updateWorkshop(); }
+    if(lesson && lesson<3) setLesson(1);
+    else { if(lesson) setLesson(0); activeSlot="chip"; updateWorkshop(); }
     message("Fit a processor before running.",true);
     get("choices").querySelector('.part[aria-disabled="false"]:not([hidden])')?.focus({preventScroll:true});
     return;
   }
   if(lesson) setLesson(0);
   // Count a valid launch even if the player returns to the workshop mid-run.
-  // The scripted opening crash uses firstRun() and never passes through here.
-  if(!firstClear) {
-    attempts++;
-    saveProgress();
-  }
+  // The scripted crash is part of the introduction and costs no attempt.
+  if(!firstClear) attempts++;
   accumulator=0;
   lastTime=performance.now();
   run=createRun(build);
@@ -474,7 +439,7 @@ function launch() {
 function enterWorkshop(tour=false) {
   opening=false;
   toWorkshop();
-  if(tour) setLesson(1);
+  if(tour) setLesson(WELCOME);
 }
 
 function toWorkshop() {
@@ -501,27 +466,7 @@ get("speed").onclick=()=>{
   updateSpeed();
 };
 get("run").onclick=launch;
-function firstRun() {
-  opening=true;
-  run=createRun(RoverSim.bare);
-  lastTime=performance.now();
-  accumulator=0;
-  switchView("run");
-  updateHud();
-}
-get("start").onclick=()=>build.chip==="empty"?firstRun():enterWorkshop();
-get("preview-track").onclick=()=>TrackPreview.open(build);
-get("recent").onclick=()=>{
-  compareRuns();
-  get("history-dialog").showModal();
-};
-get("share-score").onclick=()=>{
-  RoverShare.open(firstClear,attempts || null,batteryPercent(firstClear));
-};
-get("new-game").onclick=()=>get("reset-game").showModal();
-get("reset-game").onclose=()=>{
-  if(get("reset-game").returnValue!=="reset") return;
-  try { localStorage.removeItem(saveKey); localStorage.removeItem(previousKey); } catch {}
+function startGame() {
   Object.assign(build,RoverSim.starter);
   best=null;
   attempts=0;
@@ -530,16 +475,26 @@ get("reset-game").onclose=()=>{
   activeSlot="chip";
   playback=1;
   updateSpeed();
-  firstRun();
+  opening=true;
+  run=createRun(RoverSim.bare);
+  lastTime=performance.now();
+  accumulator=0;
+  switchView("run");
+  updateHud();
+}
+get("start").onclick=startGame;
+get("preview-track").onclick=()=>TrackPreview.open(build);
+get("recent").onclick=()=>{
+  compareRuns();
+  get("history-dialog").showModal();
+};
+get("share-score").onclick=()=>{
+  RoverShare.open(firstClear,attempts,batteryPercent(firstClear));
 };
 get("edit").onclick=()=>{
-  if(run.result.code!=="finish") return enterWorkshop(opening);
-  // Let players choose between refining the winning build and a fresh score.
-  run=null;
-  switchView("title");
-  get("start").focus({preventScroll:true});
+  if(run.result.code==="finish") startGame();
+  else enterWorkshop(opening);
 };
-get("skip-intro").onclick=()=>enterWorkshop();
 get("next-step").onclick=nextLesson;
 get("help").onclick=()=>setLesson(1);
 get("skip-tour").onclick=()=>setLesson(0);
@@ -579,7 +534,10 @@ function updateScanner() {
   if(readout.hidden) return;
   const chip=parts.chip.items[run.build.chip].short;
   const count=run.scan.passes;
-  const phase=scan?"Scan "+scan.pass+(count>1?" of "+count:""):count+(count===1?" scan":" scans");
+  let phase=scan?"Scan "+scan.pass+(count>1?" of "+count:""):count+(count===1?" scan":" scans");
+  // Show the wrong first read while the rover brakes for a door that is not there.
+  if(run.scan.misread && scan) phase="Door? Braking";
+  else if(run.scan.misread) phase="Curtain, not a door";
   const label=chip+" · "+phase;
   readout.classList.toggle("confirmed",!!confirmed);
   if(get("scan-text").textContent!==label) get("scan-text").textContent=label;
@@ -604,6 +562,23 @@ function updateHud() {
     get("charge").textContent=charge;
     meter(get("powerBar"),Math.ceil(percent*powerSegments/100));
   }
+}
+
+// Draw the tab icon from the same Halden H the game uses, so the offline
+// single-file build needs no separate image.
+function setFavicon() {
+  const art=document.createElement("canvas");
+  Factory.brandIcon(art);
+  const icon=document.createElement("canvas");
+  icon.width=icon.height=40;
+  const g=icon.getContext("2d");
+  g.imageSmoothingEnabled=false;
+  g.drawImage(art,0,2,art.width*2,art.height*2);
+  const link=document.createElement("link");
+  link.rel="icon";
+  link.type="image/png";
+  link.href=icon.toDataURL("image/png");
+  document.head.append(link);
 }
 
 function frame(now) {
@@ -655,8 +630,10 @@ setupWorkshop();
 updateSpeed();
 Factory.progressIcons(get("marker"),get("finish-marker"));
 for(const badge of document.querySelectorAll(".brand canvas")) Factory.brandIcon(badge);
+setFavicon();
 Intro.avatar(get("help").querySelector("canvas"),0);
 Intro.logo(get("wordmark"));
+Intro.logo(get("workshop-wordmark"));
 new ResizeObserver(sizeTrack).observe(canvas);
 switchView("title");
 document.addEventListener("visibilitychange",()=>{ lastTime=performance.now(); });

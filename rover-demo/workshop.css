@@ -57,20 +57,13 @@ canvas { display: block; image-rendering: pixelated; }
 #course { position: absolute; inset: 0; }
 #track { height: 100%; width: 100%; }
 header {
-  position: absolute;
-  left: 2.25%;
-  top: 3.7%;
-  font-size: min(8.1svh, 5vw);
+  position: fixed;
+  left: 2.25vw;
+  top: 3svh;
   pointer-events: none;
 }
-h1 {
-  color: #ffbd37;
-  font: 1em/.84 var(--heading);
-  letter-spacing: .014em;
-  -webkit-text-stroke: .115em #090818;
-  paint-order: stroke fill;
-  text-shadow: 0 .07em #d8651a, 0 .14em #070616, .07em .14em #070616;
-}
+header .brand { font-size: clamp(9px,min(1.5vw,2.4svh),25px); margin: 0; }
+#workshop-wordmark { width: min(15vw,22svh,250px); margin-top: 1svh; }
 .brand {
   display: flex;
   align-items: center;
@@ -154,10 +147,9 @@ h1 {
 }
 #slots small { color: #fff5e7; font-size: 1em; }
 #slots canvas { width: min(9cqw,5cqh); height: min(9cqw,5cqh); }
-.heading, .bottom { display: flex; align-items: center; justify-content: space-between; }
-.heading { margin: 1.9cqh 0 .9cqh; }
-.heading h2 { font: 1.34em/1.08 var(--heading); }
-.note { font-size: .87em; background: #9ca1bc; color: #131122; padding: .04em .42em .12em; line-height: 1; }
+.bottom { display: flex; align-items: center; justify-content: space-between; }
+.heading { margin: 1.9cqh 0 .9cqh; font: 1.34em/1.08 var(--heading); }
+#feedback:empty, #mission:empty { display: none; }
 #feedback { font-size: .99em; line-height: 1; min-height: 1.25em; color: #e6dddf; }
 #feedback[data-error=true] { color: var(--gold); }
 #choices {
@@ -265,8 +257,6 @@ h1 {
 }
 #abort { min-height: max(44px,2.15em); }
 #abort:hover { color: var(--gold); }
-#game:is([data-view=run],[data-view=result]) header h1 { display: none; }
-#game:is([data-view=run],[data-view=result]) header .brand { font-size: clamp(9px,min(1.5vw,2.4svh),25px); margin: 0; }
 @media (max-aspect-ratio: 6/5), (max-width: 710px) and (min-height: 520px) {
   #game {
     --panel-width: min(100vw - 16px, 600px);
@@ -279,7 +269,9 @@ h1 {
   }
   #course { height: var(--art-height); }
   .frame { margin: 0 0 8px; height: calc(100% - var(--art-height) - 8px); }
-  header { font-size: min(8vw,4.5svh); left: 3%; }
+  header { left: 3vw; top: 1svh; }
+  header .brand { font-size: clamp(10px,min(3.45vw,1.7svh),19px); }
+  #workshop-wordmark { width: min(23vw,10svh,110px); margin: 2px auto 0; }
   .brand { font-size: .335em; }
   #workshop { font-size: min(4.55cqw,3.66cqh); inset: 5cqh 3cqw 2.4cqh; }
   .heading { margin: 1.3cqh 0 .7cqh; }
@@ -342,7 +334,7 @@ h1 {
 #finish-marker { height: 1.14em; left: calc(100% + .43em); top: 50%; transform: translateY(-50%); }
 #game[data-view=title] #course { height: 100%; }
 #game[data-view=title] { min-height: 0; }
-#game[data-view=title] header, #game[data-guide] header { display: none; }
+#game[data-view=title] header { display: none; }
 #title-screen {
   --edge-size: clamp(2px,.41svh,5px);
   position: absolute;
@@ -371,23 +363,7 @@ h1 {
 #title-copy p { margin: .55em 0 0 .4em; line-height: 1.05; text-shadow: .07em .08em var(--ink); }
 #title-actions { width: min(26vw,46svh); margin-left: .36em; }
 #start { width: 100%; height: max(44px,10svh); font-size: 1.75em; gap: .42em; box-shadow: inset 0 .09em #fff4b3, inset .07em 0 #fcdc83, inset -.07em 0 #ad5507, inset 0 -.2em #bd650d, 0 .1em #060515; }
-#new-game {
-  width: 100%;
-  min-height: 40px;
-  padding: .6em 0 .15em;
-  color: #e1e0ff;
-  background: transparent;
-  text-shadow: .06em .07em var(--ink);
-  font-size: .9em;
-}
-#new-game:hover, #skip-tour:hover { color: var(--gold); }
-#reset-game { margin: auto; width: min(88vw,430px); padding: 1em; color: var(--paper); background: var(--deep); border: 3px solid #75728b; font-size: clamp(18px,3.8svh,26px); box-shadow: 0 0 0 4px var(--ink); }
-#reset-game::backdrop { background: #080919ac; }
-#reset-game h2 { font-size: 1.6em; color: var(--gold); }
-#reset-game p { margin: .4em 0 1em; }
-#reset-game form { display: flex; gap: .45em; }
-#reset-game button { flex: 1; min-height: 44px; border: 2px solid #67637d; }
-#reset-game button[value=reset] { background: #f3a922; color: var(--ink); }
+#skip-tour:hover { color: var(--gold); }
 @media (max-aspect-ratio: 1/1) {
   #title-screen { padding: 5svh 0 3.5svh; align-items: center; justify-content: space-between; text-align: center; font-size: min(5.2vw,3svh); }
   #title-copy { width: min(83vw,51svh); }
@@ -422,7 +398,7 @@ h1 {
 }
 #guide {
   position: absolute;
-  top: 3.5%;
+  top: min(22svh,calc(12vw + 6svh));
   left: 2%;
   width: calc(var(--stage-width) - 4%);
   background: #17172e;
@@ -449,18 +425,20 @@ h1 {
 #skip-tour { background: transparent; color: #d0cfe8; font-size: .8em; }
 #game[data-guide="1"] #choices,
 #game[data-guide="2"] #slots,
-#game[data-guide="3"] #run {
+#game[data-guide="3"] #run,
+#game[data-guide="4"] .build-budget {
   outline: max(2px,.38cqw) solid var(--gold);
   outline-offset: max(1px,.35cqw);
 }
 #game[data-guide="3"] #run { outline-offset: 2px; }
 @media (max-aspect-ratio: 6/5), (max-width: 710px) and (min-height: 520px) {
   #help { right: 4%; width: clamp(42px,6svh,62px); }
-  #game[data-guide] #track { position: absolute; bottom: -7%; height: calc(100% - clamp(60px,8svh,89px)); }
+  #game[data-guide] #course { --tour-height: min(clamp(100px,14svh - 2px,142px),var(--art-height) - 64px); }
+  #game[data-guide] #track { position: absolute; top: 0; height: calc(100% - var(--tour-height)); }
   #guide {
-    inset: 0 0 auto;
+    inset: auto 0 0;
     width: 100%;
-    height: clamp(100px,14svh - 2px,142px);
+    height: var(--tour-height);
     grid-template-columns: min(15vw,4em) minmax(0,1fr) auto;
     font-size: clamp(15px,min(4.6vw,2.6svh),29px);
     gap: .45em;
@@ -638,7 +616,7 @@ h1 {
 @media (max-aspect-ratio: 6/5), (max-width: 710px) and (min-height: 520px) {
   #game[data-view=run] {
     min-height: 0;
-    --dash: clamp(104px,15svh,150px);
+    --dash: clamp(114px,17svh,190px);
     --controls: clamp(68px,10svh,110px);
     --lane: min(145vw,100svh - var(--dash) - var(--controls));
     --lane-top: calc((100svh - var(--lane) + var(--dash) - var(--controls)) / 2);
@@ -653,8 +631,6 @@ h1 {
     height: var(--lane);
     box-shadow: 0 -3px #080917,0 3px #080917;
   }
-  #game[data-view=run] header { left: 4%; top: calc(var(--lane-top) * .27); transform: translateY(-50%); }
-  #game:is([data-view=run],[data-view=result]) header .brand { font-size: clamp(11px,3.45vw,23px); }
   #progress {
     width: 92%;
     top: calc(var(--lane-top) * .73);
@@ -781,35 +757,63 @@ h1 {
 .tool-panel .primary { height: auto; min-height: max(42px,2.05em); width: 100%; font-size: 1.12em; padding: .3em .64em .4em; }
 .tool-heading form button { min-width: max(40px,1.8em); }
 #game .tool-panel button:not(.primary):hover, #save-card:hover, #game .track-action:hover,
-#share-score:hover, #game #landmarks button[aria-pressed=true] {
+#share-score:hover {
   background: #173a4e;
   border-color: var(--cyan);
 }
-#scout-view { position: relative; border: 3px solid var(--ink); }
+#preview-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font: clamp(17px,min(3.4svh,3.8vw),26px)/1 var(--heading);
+  overflow: hidden;
+}
+#preview-dialog::backdrop { background: var(--ink); }
+#preview-dialog[open] { display: grid; align-items: center; }
+/* On portrait screens keep a wide strip of track instead of a tall sliver. */
 #scout {
+  display: block;
   width: 100%;
-  height: min(39vw,42svh,350px);
+  height: min(100dvh,62vw);
   touch-action: none;
   cursor: grab;
 }
 #scout:active { cursor: grabbing; }
-#scout-name {
-  pointer-events: none;
+#preview-dialog .scrubber {
   position: absolute;
-  top: .45em;
-  left: .45em;
-  background: #090c20eb;
-  color: var(--cyan);
-  border-left: .18em solid var(--cyan);
-  padding: .17em .46em .23em;
+  left: 50%;
+  bottom: max(3svh,env(safe-area-inset-bottom),12px);
+  transform: translateX(-50%);
+  width: min(92vw,760px);
+  padding: .35em .45em;
+  background: #0d0d20ed;
+  border: 2px solid #666683;
+  box-shadow: 0 0 0 2px var(--ink);
 }
-.scrubber { margin: .42em 0; }
-#flyover { min-width: 4em; color: var(--gold); }
+#preview-back {
+  min-height: max(40px,1.8em);
+  padding: .18em .7em;
+  border: 2px solid #585e7a;
+  background: #292942;
+  box-shadow: inset 0 -3px #18182e;
+  line-height: 1;
+  color: var(--paper);
+  cursor: pointer;
+}
+#game #preview-back:hover, #game #preview-back:focus-visible { background: #173a4e; border-color: var(--cyan); }
 #seek {
   flex: 1;
   min-width: 0;
   height: max(38px,1.6em);
-  margin: 0 .45em;
+  margin: 0 .2em;
   appearance: none;
   background: linear-gradient(to right,var(--cyan) var(--progress),#494963 var(--progress)) center / 100% .36em no-repeat;
   cursor: pointer;
@@ -825,9 +829,6 @@ h1 {
 }
 #seek::-moz-range-thumb { width: .78em; height: 1.05em; border-radius: 0; border: 2px solid var(--ink); background: var(--gold); }
 #seek::-moz-range-track { background: transparent; }
-#landmarks { display: grid; gap: .3em; grid-template-columns: repeat(6,1fr); }
-#game #landmarks button { font-size: .98em; padding: .25em .1em .36em; }
-#landmarks span { display: block; margin-top: .1em; font-size: .85em; color: var(--gold); }
 .tool-footer { justify-content: space-between; margin-top: .65em; }
 .tool-footer form { flex: none; }
 .tool-footer span, #share-status { color: #c9cee6; font-size: .9em; }
@@ -852,8 +853,6 @@ h1 {
 }
 @media (max-width: 560px) {
   .tool-panel { font-size: clamp(16px,4.8vw,23px); padding: .6em; }
-  #landmarks { grid-template-columns: repeat(3,1fr); }
-  #scout { height: min(54vw,38svh); }
   #share-actions { gap: .28em; }
   #game #share-actions > * { padding-inline: .26em; }
   .tool-heading { gap: .32em; }
@@ -870,9 +869,7 @@ h1 {
   .tool-panel { padding: .45em; width: min(92vw,138svh); }
   .tool-panel .stripes, .tool-footer span { display: none; }
   .tool-heading { margin-bottom: .2em; }
-  #scout { height: 38svh; }
   .tool-footer { margin-top: .3em; justify-content: end; }
-  .scrubber { margin: .2em 0; }
   #share-dialog { width: min(94vw,180svh); }
   #share-dialog[open] { display: grid; align-items: center; grid-template-columns: 53% 1fr; gap: .38em .65em; }
   #share-dialog .tool-heading, #share-status { grid-column: 1/-1; margin: 0; }

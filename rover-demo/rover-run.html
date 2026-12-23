@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>Halden Microsystems’s Rover Run</title>
+  <title>Halden’s Rover Run</title>
   <style>
 @font-face {
   font-family: Jersey;
@@ -64,20 +64,13 @@ canvas { display: block; image-rendering: pixelated; }
 #course { position: absolute; inset: 0; }
 #track { height: 100%; width: 100%; }
 header {
-  position: absolute;
-  left: 2.25%;
-  top: 3.7%;
-  font-size: min(8.1svh, 5vw);
+  position: fixed;
+  left: 2.25vw;
+  top: 3svh;
   pointer-events: none;
 }
-h1 {
-  color: #ffbd37;
-  font: 1em/.84 var(--heading);
-  letter-spacing: .014em;
-  -webkit-text-stroke: .115em #090818;
-  paint-order: stroke fill;
-  text-shadow: 0 .07em #d8651a, 0 .14em #070616, .07em .14em #070616;
-}
+header .brand { font-size: clamp(9px,min(1.5vw,2.4svh),25px); margin: 0; }
+#workshop-wordmark { width: min(15vw,22svh,250px); margin-top: 1svh; }
 .brand {
   display: flex;
   align-items: center;
@@ -161,10 +154,9 @@ h1 {
 }
 #slots small { color: #fff5e7; font-size: 1em; }
 #slots canvas { width: min(9cqw,5cqh); height: min(9cqw,5cqh); }
-.heading, .bottom { display: flex; align-items: center; justify-content: space-between; }
-.heading { margin: 1.9cqh 0 .9cqh; }
-.heading h2 { font: 1.34em/1.08 var(--heading); }
-.note { font-size: .87em; background: #9ca1bc; color: #131122; padding: .04em .42em .12em; line-height: 1; }
+.bottom { display: flex; align-items: center; justify-content: space-between; }
+.heading { margin: 1.9cqh 0 .9cqh; font: 1.34em/1.08 var(--heading); }
+#feedback:empty, #mission:empty { display: none; }
 #feedback { font-size: .99em; line-height: 1; min-height: 1.25em; color: #e6dddf; }
 #feedback[data-error=true] { color: var(--gold); }
 #choices {
@@ -272,8 +264,6 @@ h1 {
 }
 #abort { min-height: max(44px,2.15em); }
 #abort:hover { color: var(--gold); }
-#game:is([data-view=run],[data-view=result]) header h1 { display: none; }
-#game:is([data-view=run],[data-view=result]) header .brand { font-size: clamp(9px,min(1.5vw,2.4svh),25px); margin: 0; }
 @media (max-aspect-ratio: 6/5), (max-width: 710px) and (min-height: 520px) {
   #game {
     --panel-width: min(100vw - 16px, 600px);
@@ -286,7 +276,9 @@ h1 {
   }
   #course { height: var(--art-height); }
   .frame { margin: 0 0 8px; height: calc(100% - var(--art-height) - 8px); }
-  header { font-size: min(8vw,4.5svh); left: 3%; }
+  header { left: 3vw; top: 1svh; }
+  header .brand { font-size: clamp(10px,min(3.45vw,1.7svh),19px); }
+  #workshop-wordmark { width: min(23vw,10svh,110px); margin: 2px auto 0; }
   .brand { font-size: .335em; }
   #workshop { font-size: min(4.55cqw,3.66cqh); inset: 5cqh 3cqw 2.4cqh; }
   .heading { margin: 1.3cqh 0 .7cqh; }
@@ -349,7 +341,7 @@ h1 {
 #finish-marker { height: 1.14em; left: calc(100% + .43em); top: 50%; transform: translateY(-50%); }
 #game[data-view=title] #course { height: 100%; }
 #game[data-view=title] { min-height: 0; }
-#game[data-view=title] header, #game[data-guide] header { display: none; }
+#game[data-view=title] header { display: none; }
 #title-screen {
   --edge-size: clamp(2px,.41svh,5px);
   position: absolute;
@@ -378,23 +370,7 @@ h1 {
 #title-copy p { margin: .55em 0 0 .4em; line-height: 1.05; text-shadow: .07em .08em var(--ink); }
 #title-actions { width: min(26vw,46svh); margin-left: .36em; }
 #start { width: 100%; height: max(44px,10svh); font-size: 1.75em; gap: .42em; box-shadow: inset 0 .09em #fff4b3, inset .07em 0 #fcdc83, inset -.07em 0 #ad5507, inset 0 -.2em #bd650d, 0 .1em #060515; }
-#new-game {
-  width: 100%;
-  min-height: 40px;
-  padding: .6em 0 .15em;
-  color: #e1e0ff;
-  background: transparent;
-  text-shadow: .06em .07em var(--ink);
-  font-size: .9em;
-}
-#new-game:hover, #skip-tour:hover { color: var(--gold); }
-#reset-game { margin: auto; width: min(88vw,430px); padding: 1em; color: var(--paper); background: var(--deep); border: 3px solid #75728b; font-size: clamp(18px,3.8svh,26px); box-shadow: 0 0 0 4px var(--ink); }
-#reset-game::backdrop { background: #080919ac; }
-#reset-game h2 { font-size: 1.6em; color: var(--gold); }
-#reset-game p { margin: .4em 0 1em; }
-#reset-game form { display: flex; gap: .45em; }
-#reset-game button { flex: 1; min-height: 44px; border: 2px solid #67637d; }
-#reset-game button[value=reset] { background: #f3a922; color: var(--ink); }
+#skip-tour:hover { color: var(--gold); }
 @media (max-aspect-ratio: 1/1) {
   #title-screen { padding: 5svh 0 3.5svh; align-items: center; justify-content: space-between; text-align: center; font-size: min(5.2vw,3svh); }
   #title-copy { width: min(83vw,51svh); }
@@ -429,7 +405,7 @@ h1 {
 }
 #guide {
   position: absolute;
-  top: 3.5%;
+  top: min(22svh,calc(12vw + 6svh));
   left: 2%;
   width: calc(var(--stage-width) - 4%);
   background: #17172e;
@@ -456,18 +432,20 @@ h1 {
 #skip-tour { background: transparent; color: #d0cfe8; font-size: .8em; }
 #game[data-guide="1"] #choices,
 #game[data-guide="2"] #slots,
-#game[data-guide="3"] #run {
+#game[data-guide="3"] #run,
+#game[data-guide="4"] .build-budget {
   outline: max(2px,.38cqw) solid var(--gold);
   outline-offset: max(1px,.35cqw);
 }
 #game[data-guide="3"] #run { outline-offset: 2px; }
 @media (max-aspect-ratio: 6/5), (max-width: 710px) and (min-height: 520px) {
   #help { right: 4%; width: clamp(42px,6svh,62px); }
-  #game[data-guide] #track { position: absolute; bottom: -7%; height: calc(100% - clamp(60px,8svh,89px)); }
+  #game[data-guide] #course { --tour-height: min(clamp(100px,14svh - 2px,142px),var(--art-height) - 64px); }
+  #game[data-guide] #track { position: absolute; top: 0; height: calc(100% - var(--tour-height)); }
   #guide {
-    inset: 0 0 auto;
+    inset: auto 0 0;
     width: 100%;
-    height: clamp(100px,14svh - 2px,142px);
+    height: var(--tour-height);
     grid-template-columns: min(15vw,4em) minmax(0,1fr) auto;
     font-size: clamp(15px,min(4.6vw,2.6svh),29px);
     gap: .45em;
@@ -645,7 +623,7 @@ h1 {
 @media (max-aspect-ratio: 6/5), (max-width: 710px) and (min-height: 520px) {
   #game[data-view=run] {
     min-height: 0;
-    --dash: clamp(104px,15svh,150px);
+    --dash: clamp(114px,17svh,190px);
     --controls: clamp(68px,10svh,110px);
     --lane: min(145vw,100svh - var(--dash) - var(--controls));
     --lane-top: calc((100svh - var(--lane) + var(--dash) - var(--controls)) / 2);
@@ -660,8 +638,6 @@ h1 {
     height: var(--lane);
     box-shadow: 0 -3px #080917,0 3px #080917;
   }
-  #game[data-view=run] header { left: 4%; top: calc(var(--lane-top) * .27); transform: translateY(-50%); }
-  #game:is([data-view=run],[data-view=result]) header .brand { font-size: clamp(11px,3.45vw,23px); }
   #progress {
     width: 92%;
     top: calc(var(--lane-top) * .73);
@@ -788,35 +764,63 @@ h1 {
 .tool-panel .primary { height: auto; min-height: max(42px,2.05em); width: 100%; font-size: 1.12em; padding: .3em .64em .4em; }
 .tool-heading form button { min-width: max(40px,1.8em); }
 #game .tool-panel button:not(.primary):hover, #save-card:hover, #game .track-action:hover,
-#share-score:hover, #game #landmarks button[aria-pressed=true] {
+#share-score:hover {
   background: #173a4e;
   border-color: var(--cyan);
 }
-#scout-view { position: relative; border: 3px solid var(--ink); }
+#preview-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font: clamp(17px,min(3.4svh,3.8vw),26px)/1 var(--heading);
+  overflow: hidden;
+}
+#preview-dialog::backdrop { background: var(--ink); }
+#preview-dialog[open] { display: grid; align-items: center; }
+/* On portrait screens keep a wide strip of track instead of a tall sliver. */
 #scout {
+  display: block;
   width: 100%;
-  height: min(39vw,42svh,350px);
+  height: min(100dvh,62vw);
   touch-action: none;
   cursor: grab;
 }
 #scout:active { cursor: grabbing; }
-#scout-name {
-  pointer-events: none;
+#preview-dialog .scrubber {
   position: absolute;
-  top: .45em;
-  left: .45em;
-  background: #090c20eb;
-  color: var(--cyan);
-  border-left: .18em solid var(--cyan);
-  padding: .17em .46em .23em;
+  left: 50%;
+  bottom: max(3svh,env(safe-area-inset-bottom),12px);
+  transform: translateX(-50%);
+  width: min(92vw,760px);
+  padding: .35em .45em;
+  background: #0d0d20ed;
+  border: 2px solid #666683;
+  box-shadow: 0 0 0 2px var(--ink);
 }
-.scrubber { margin: .42em 0; }
-#flyover { min-width: 4em; color: var(--gold); }
+#preview-back {
+  min-height: max(40px,1.8em);
+  padding: .18em .7em;
+  border: 2px solid #585e7a;
+  background: #292942;
+  box-shadow: inset 0 -3px #18182e;
+  line-height: 1;
+  color: var(--paper);
+  cursor: pointer;
+}
+#game #preview-back:hover, #game #preview-back:focus-visible { background: #173a4e; border-color: var(--cyan); }
 #seek {
   flex: 1;
   min-width: 0;
   height: max(38px,1.6em);
-  margin: 0 .45em;
+  margin: 0 .2em;
   appearance: none;
   background: linear-gradient(to right,var(--cyan) var(--progress),#494963 var(--progress)) center / 100% .36em no-repeat;
   cursor: pointer;
@@ -832,9 +836,6 @@ h1 {
 }
 #seek::-moz-range-thumb { width: .78em; height: 1.05em; border-radius: 0; border: 2px solid var(--ink); background: var(--gold); }
 #seek::-moz-range-track { background: transparent; }
-#landmarks { display: grid; gap: .3em; grid-template-columns: repeat(6,1fr); }
-#game #landmarks button { font-size: .98em; padding: .25em .1em .36em; }
-#landmarks span { display: block; margin-top: .1em; font-size: .85em; color: var(--gold); }
 .tool-footer { justify-content: space-between; margin-top: .65em; }
 .tool-footer form { flex: none; }
 .tool-footer span, #share-status { color: #c9cee6; font-size: .9em; }
@@ -859,8 +860,6 @@ h1 {
 }
 @media (max-width: 560px) {
   .tool-panel { font-size: clamp(16px,4.8vw,23px); padding: .6em; }
-  #landmarks { grid-template-columns: repeat(3,1fr); }
-  #scout { height: min(54vw,38svh); }
   #share-actions { gap: .28em; }
   #game #share-actions > * { padding-inline: .26em; }
   .tool-heading { gap: .32em; }
@@ -877,9 +876,7 @@ h1 {
   .tool-panel { padding: .45em; width: min(92vw,138svh); }
   .tool-panel .stripes, .tool-footer span { display: none; }
   .tool-heading { margin-bottom: .2em; }
-  #scout { height: 38svh; }
   .tool-footer { margin-top: .3em; justify-content: end; }
-  .scrubber { margin: .2em 0; }
   #share-dialog { width: min(94vw,180svh); }
   #share-dialog[open] { display: grid; align-items: center; grid-template-columns: 53% 1fr; gap: .38em .65em; }
   #share-dialog .tool-heading, #share-status { grid-column: 1/-1; margin: 0; }
@@ -1097,16 +1094,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div id="title-copy">
         <div id="studio" class="brand"><canvas aria-hidden="true"></canvas><strong>Halden</strong> Microsystems’s</div>
         <canvas id="wordmark" role="img" aria-label="Rover Run"></canvas>
-        <p id="mission">Build a rover. Reach 150 m on one charge.</p>
+        <p id="mission"></p>
       </div>
       <div id="title-actions">
-        <button class="primary" id="start"><i></i><span id="start-label">Start run</span></button>
-        <button id="new-game" hidden>New game</button>
+        <button class="primary" id="start"><i></i>Play</button>
       </div>
     </section>
     <header>
       <div class="brand"><canvas aria-hidden="true"></canvas><strong>Halden</strong> Microsystems</div>
-      <h1 aria-label="Halden Microsystems’s Rover Run">Rover Run</h1>
+      <h1 aria-label="Halden Microsystems’s Rover Run"><canvas id="workshop-wordmark" aria-hidden="true"></canvas></h1>
     </header>
     <div id="progress" role="progressbar" aria-label="Course completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
       <span id="percent">0%</span>
@@ -1152,10 +1148,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div class="stripes"></div>
     <section id="workshop" aria-label="Rover workshop" hidden>
       <div id="slots" role="group" aria-label="Part categories"></div>
-      <div class="heading">
-        <h2 id="part-title"></h2>
-        <span class="note">Illustrative specs</span>
-      </div>
+      <h2 class="heading" id="part-title"></h2>
       <p id="feedback" role="status"></p>
       <div id="choices" role="group" aria-labelledby="part-title"></div>
       <div class="bottom">
@@ -1186,7 +1179,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div id="result-actions">
       <button id="edit" class="primary">Modify rover</button>
       <button id="recent" aria-haspopup="dialog" hidden>Compare runs</button>
-      <button id="skip-intro" hidden>Skip tour</button>
     </div>
   </section>
   <dialog class="tool-panel" id="history-dialog" aria-labelledby="history-title">
@@ -1207,25 +1199,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <form method="dialog"><button class="primary">Back to results</button></form>
   </dialog>
-  <dialog class="tool-panel" id="preview-dialog" aria-labelledby="preview-title">
-    <div class="stripes"></div>
-    <div class="tool-heading">
-      <h2 id="preview-title">Track preview</h2>
-      <span id="scout-distance"></span>
-      <form method="dialog"><button aria-label="Close track preview" autofocus>×</button></form>
-    </div>
-    <div id="scout-view">
-      <canvas id="scout" aria-label="View of the track at the selected distance"></canvas>
-      <span id="scout-name"></span>
-    </div>
+  <dialog id="preview-dialog" aria-label="Track preview">
+    <canvas id="scout" aria-label="View of the track at the selected distance"></canvas>
     <div class="scrubber">
-      <button id="flyover">Play</button>
-      <input id="seek" type="range" min="0" step="0.5" value="0" aria-label="Preview distance in metres">
-    </div>
-    <div id="landmarks" role="group" aria-label="Jump to an obstacle"></div>
-    <div class="tool-footer">
-      <span>Previewing is free. Only runs count.</span>
-      <form method="dialog"><button class="primary">Back to workshop</button></form>
+      <form method="dialog"><button id="preview-back" autofocus>Back</button></form>
+      <input id="seek" type="range" min="0" step="0.5" value="0" aria-label="Look ahead on the track">
     </div>
   </dialog>
   <dialog class="tool-panel" id="share-dialog" aria-labelledby="share-title">
@@ -1242,14 +1220,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <a id="save-card" download="rover-run-score.png">Save PNG</a>
     </div>
     <p id="share-status" role="status"></p>
-  </dialog>
-  <dialog id="reset-game" aria-labelledby="reset-title">
-    <h2 id="reset-title">Start over?</h2>
-    <p>This resets your rover, attempts and run history on this device.</p>
-    <form method="dialog">
-      <button value="cancel" autofocus>Keep progress</button>
-      <button value="reset">Start over</button>
-    </form>
   </dialog>
 </main>
 <script>
@@ -1287,6 +1257,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     dropScan:89, drop:98, water:118, bank:137, finish:150
   };
   const budget=12;
+  // A chip that misreads the curtain as a door brakes toward it, then pays
+  // extra power to get back up to speed if a later scan corrects the read.
+  const restartAccel=6, restartDraw=6;
   const step=1/120;
   const cruise=6.4;
 
@@ -1311,7 +1284,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return {
       build:{...build}, distance:0, charge:batteries[build.battery]?.charge??0,
       tick:0, result:null, scan:null, gateOpen:false, curtainRecognized:false,
-      jump:null, drop:null, boosting:false, floating:false
+      jump:null, drop:null, boosting:false, floating:false, brake:null, falseStops:0
     };
   }
 
@@ -1337,9 +1310,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const cluesNeeded=run.jump?2:3;
         const passes=target==="curtain"?Math.ceil(cluesNeeded/chip.accuracy):1;
         run.scan={target,passes,start:run.tick,end:run.tick+Math.ceil(passes*chip.scan/step),complete:false};
+        // The first pass of a chip that needs more than one reads the curtain as a door.
+        if(target==="curtain" && passes>1) run.scan.misreadAt=run.tick+Math.ceil(chip.scan/step);
       }
     }
     const scan=run.scan;
+    if(scan && scan.misreadAt && !scan.misread && run.tick>=scan.misreadAt) {
+      scan.misread=true;
+      run.falseStops++;
+      run.brake={v:null,stopAt:course.curtain};
+    }
     if(!scan || scan.complete || run.tick<scan.end) return;
     scan.complete=true;
     if(scan.target==="gate") run.gateOpen=true;
@@ -1389,6 +1369,26 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if(run.jump) speed=run.jump.rocket?12:11;
     else if(run.boosting) speed=assist?8:rocket.speed;
     if(run.floating) speed=floats[build.float].speed;
+    if(run.brake && !run.jump) {
+      const brake=run.brake;
+      if(brake.v===null) {
+        // Brake evenly so the rover would come to rest at the curtain.
+        brake.v=speed;
+        brake.decel=speed*speed/(2*Math.max(.05,brake.stopAt-d));
+      }
+      if(!run.curtainRecognized) brake.v=Math.max(0,brake.v-brake.decel*step);
+      else {
+        brake.v+=restartAccel*step;
+        run.charge=Math.max(0,run.charge-restartDraw*step);
+      }
+      if(brake.v>=speed) run.brake=null;
+      else speed=brake.v;
+      if(!run.curtainRecognized && (brake.v<=0 || d>=brake.stopAt)) {
+        run.distance=Math.min(d,course.curtain);
+        end(run,"curtain","False alarm at the curtain","Your chip read the curtain as a closed door and stopped to wait. A more accurate chip, or a jump for a better view, reads it correctly.");
+        return;
+      }
+    }
     run.distance+=speed*step;
     if(run.distance>=course.gate && !run.gateOpen) {
       run.distance=course.gate;
@@ -1403,7 +1403,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     if(run.distance>=course.curtain && !run.curtainRecognized) {
       run.distance=course.curtain;
-      end(run,"curtain","Stopped at the curtain","The scan was still running. Try a chip that needs fewer passes or jump to see the curtain earlier.");
+      end(run,"curtain","False alarm at the curtain","Your chip read the curtain as a closed door and stopped to wait. A more accurate chip, or a jump for a better view, reads it correctly.");
       return;
     }
     if(run.distance>=course.curtain+8 && run.scan?.target==="curtain") run.scan=null;
@@ -2155,26 +2155,6 @@ const Factory = (() => {
     ctx=prior;
   }
 
-  // Keep ordinary checkpoints distinct from the chequered goal.
-  const pinColors={checkpoint:"#68ffdc",best:"#d3abff"};
-  function pin(x,y,kind) {
-    const color=pinColors[kind];
-    cut(x-8,y-8,17,16,4,ink);
-    cut(x-6,y-6,13,12,3,color);
-    box(x-3,y-6,7,1,"#fffce5");
-    for(let i=0;i<6;i++) {
-      box(x-5+i,y+7+i,11-2*i,1,ink);
-      if(i<4) box(x-3+i,y+6+i,7-2*i,1,color);
-    }
-    if(kind==="best") {
-      box(x-1,y-4,3,8,ink);
-      box(x-4,y-1,9,2,ink);
-      box(x-2,y-2,5,4,ink);
-    } else {
-      cut(x-3,y-3,7,6,2,ink);
-    }
-  }
-
   function progressIcons(marker,goal) {
     const previous=ctx;
     ctx=marker.getContext("2d");
@@ -2243,7 +2223,7 @@ const Factory = (() => {
   function stripCurtain(left,top,pitch,unit,center,scale,terrain,state,front) {
     const width=5*pitch;
     if(left>ctx.canvas.width+12 || left+width+90<0) return;
-    const signal=state.curtainRecognized?"#55ff9d":state.result?.code==="curtain"?"#ff5542":"#ffbd44";
+    const signal=state.curtainRecognized?"#55ff9d":state.result?.code==="curtain"||state.scan?.misread?"#ff5542":"#ffbd44";
     const mid=left+snap(width/2);
     if(!front) {
       for(const x of [left+1,left+width-4]) {
@@ -2292,15 +2272,6 @@ const Factory = (() => {
     light(mid,top-6,18,signal+"68");
   }
 
-  function courseMarker(x,y,kind,clearance) {
-    if(x<-10 || x>ctx.canvas.width+10) return;
-    const color=pinColors[kind];
-    light(x,y,13,color+"70");
-    cut(x-7,y-2,15,5,2,ink);
-    box(x-5,y-1,11,2,color);
-    pin(x,y-12-clearance,kind);
-  }
-
   // Composite once at native resolution so wheel edges and socket pins stay sharp.
   const sprite=surface(146,102,()=>{});
   const spriteContext=sprite.getContext("2d");
@@ -2341,7 +2312,39 @@ const Factory = (() => {
   const crashMs=800;
   const slipMs=1500;
   const isCrash=code=>code==="empty";
-  const settleTime=code=>({empty:crashMs,grip:slipMs,crate:950,late:950,sunk:1150,finish:1200})[code]??0;
+  const settleTime=code=>({empty:crashMs,grip:slipMs,battery:850,crate:950,late:950,sunk:1150,finish:1200})[code]??0;
+
+  function batteryShock(pack,age) {
+    if(age>=750) return;
+    ctx.save();
+    ctx.translate(-16,pack==="standard"?-82:-86);
+    const terminal=packWidth(pack)/2-3;
+    const frame=Math.floor(age/65);
+    ctx.globalAlpha=1-clamp((age-350)/400);
+    light(0,0,34,"#4edaffac");
+    for(const side of [-1,1]) {
+      const x=side*terminal;
+      if(age<450) {
+        const bend=side*(frame%3-1)*4;
+        const points=[[x,0],[x+side*9+bend,-14],[x+side*2,-12],[x+side*15-bend,-26-frame%2*6]];
+        for(const [width,color] of [[5,"#154698"],[3,"#41faff"],[1,"#ffffff"]]) {
+          const d=(width-1)/2;
+          for(let i=1;i<points.length;i++) {
+            const [a,b]=points[i-1], [c,e]=points[i];
+            line(a-d,b-d,c-d,e-d,width,color);
+          }
+        }
+      }
+      for(let i=0;i<5;i++) {
+        const t=(age-i*52)/540;
+        if(t<0 || t>1) continue;
+        const dx=side*(i*14-22),dy=32+i%3*23;
+        const prev=Math.max(0,t-.08);
+        line(x+dx*prev,70*prev*prev-dy*prev,x+dx*t,70*t*t-dy*t,2,i%2?"#fff9bc":"#ffb62b");
+      }
+    }
+    ctx.restore();
+  }
   const clamp=t=>Math.max(0,Math.min(1,t));
 
   function puff(x,y,r,opacity,soot) {
@@ -2604,7 +2607,7 @@ const Factory = (() => {
     const previous=ctx;
     ctx=canvas.getContext("2d");
     ctx.imageSmoothingEnabled=false;
-    const {gate,crest,finish,curtain,drop,water,bank}=RoverSim.course;
+    const {gate,finish,curtain,drop,water,bank}=RoverSim.course;
     const width=canvas.width;
     const unit=Math.min(12,width/35);
     const lead=Math.min(width*.24,gate*unit*.7);
@@ -2625,7 +2628,6 @@ const Factory = (() => {
       ctx.restore();
     }
     if(pos(gate)>-40 && pos(gate)<width+12) door(pos(gate),0,0);
-    courseMarker(pos(crest),snap(terrain(pos(crest))),"checkpoint",7);
     for(const front of [false,true]) {
       stripCurtain(pos(curtain),road-114,8,unit,-200,.75,terrain,scene,front);
     }
@@ -2697,7 +2699,7 @@ const Factory = (() => {
   }
 
   function drawRun(width,state,time,available,reduced) {
-    const {gate,crest,finish,curtain,drop,water,bank}=RoverSim.course;
+    const {gate,finish,curtain,drop,water,bank}=RoverSim.course;
     const at=state.distance;
     const opening=!state.build.battery;
     const unit=opening?Math.min(13,available/32):Math.min(11,Math.max(6,available/32));
@@ -2739,12 +2741,13 @@ const Factory = (() => {
     const pitch=Math.max(5,snap(scale*11));
     const curtainWidth=pitch*5;
     stripCurtain(curtainX,curtainTop,pitch,unit,center,scale,terrain,state,false);
-    courseMarker(pos(crest),ground(crest),"checkpoint",7);
     const finishX=pos(finish)+nose;
     finishGate(finishX,available,cleared);
     const crate=dropZone(pos(drop),state,scale,age);
     const spin=at*1.42+(slip?.spin??0)+coast/(16*scale);
-    const braking=state.gateOpen && state.build.chip!=="pro" && at<gate+2;
+    // The rover also brakes when its chip misreads the curtain as a door.
+    const braking=(state.gateOpen && state.build.chip!=="pro" && at<gate+2) ||
+      (!!state.brake && !state.curtainRecognized && !code);
     const impact=isCrash(code);
     const kick=impact ? Math.sin(Math.PI*clamp(age/340)) : 0;
     const pose=wheelPose(center+shift+coast,scale,terrain);
@@ -2787,6 +2790,8 @@ const Factory = (() => {
     }
     ctx.save();
     ctx.translate(snap(pose.x-kick*10*scale),snap(pose.y-1));
+    const shock=code==="battery" && !reduced && age<750;
+    if(shock) ctx.translate(snap(3*scale*Math.sin(age/18)*(1-clamp(age/470))),0);
     ctx.rotate(pose.slope);
     const pivot=(impact ? 33 : -24)*scale;
     ctx.translate(pivot,0);
@@ -2800,6 +2805,7 @@ const Factory = (() => {
     ctx.scale(scale,scale);
     const charge=opening ? 0 : state.charge/RoverSim.batteries[state.build.battery].charge;
     drawRover(state.build,charge,time,spin,null,inflate);
+    if(shock) batteryShock(state.build.battery,age);
     if(scan) {
       const pulse=reduced?0:Math.sin(Math.PI*scan.phase);
       const pack=packWidth(state.build.battery);
@@ -3115,45 +3121,21 @@ const Intro = (() => {
 </script>
 <script>
 "use strict";
+// Full-screen look-ahead: the track fills the screen with only a slider and a Back button.
 const TrackPreview=(()=>{
   const panel=document.getElementById("preview-dialog");
   const canvas=document.getElementById("scout");
   const range=document.getElementById("seek");
-  const play=document.getElementById("flyover");
-  const readout=document.getElementById("scout-distance");
-  const label=document.getElementById("scout-name");
-  const {gate,hill,curtain,drop,water,finish}=RoverSim.course;
-  const stops=[
-    {name:"Door",at:gate,description:"Security door"},
-    {name:"Ramp",at:hill,description:"Steep climb"},
-    {name:"Curtain",at:curtain,description:"Strip curtain"},
-    {name:"Crate",at:drop,description:"Falling crate"},
-    {name:"Water",at:water,description:"Water crossing"},
-    {name:"Finish",at:finish,description:"Finish line"}
-  ];
-  let distance=0,frame=0,lastTime=0,rover;
+  const {finish}=RoverSim.course;
+  let distance=0,rover;
   range.max=finish;
-  for(const stop of stops) {
-    const button=document.createElement("button");
-    const metres=document.createElement("span");
-    button.textContent=stop.name;
-    metres.textContent=stop.at+" m";
-    button.append(metres);
-    button.onclick=()=>seek(stop.at);
-    document.getElementById("landmarks").append(button);
-    stop.button=button;
-  }
 
   function draw() {
     Factory.preview(canvas,distance,rover);
     const metres=Math.round(distance*2)/2;
-    readout.textContent=metres+" / "+finish+" m";
     range.value=metres;
+    range.setAttribute("aria-valuetext",metres+" of "+finish+" metres");
     range.style.setProperty("--progress",100*distance/finish+"%");
-    const nearest=stops.reduce((a,b)=>Math.abs(a.at-distance)<=Math.abs(b.at-distance)?a:b);
-    const start=distance<gate/2;
-    label.textContent=start?"Start":nearest.description;
-    for(const stop of stops) stop.button.setAttribute("aria-pressed",!start && stop===nearest);
   }
   function resize() {
     if(!panel.open || !canvas.clientHeight) return;
@@ -3161,36 +3143,15 @@ const TrackPreview=(()=>{
     canvas.width=Math.round(canvas.height*canvas.clientWidth/canvas.clientHeight);
     draw();
   }
-  function pause() {
-    cancelAnimationFrame(frame);
-    frame=0;
-    play.textContent=distance>=finish?"Replay":"Play";
-  }
   function seek(value) {
     distance=Math.max(0,Math.min(finish,value));
-    pause();
     draw();
   }
-  function advance(now) {
-    distance=Math.min(finish,distance+Math.min(80,now-lastTime)*.013);
-    lastTime=now;
-    draw();
-    if(distance>=finish) pause();
-    else frame=requestAnimationFrame(advance);
-  }
-  play.onclick=()=>{
-    if(frame) return pause();
-    if(distance>=finish) distance=0;
-    play.textContent="Pause";
-    lastTime=performance.now();
-    frame=requestAnimationFrame(advance);
-  };
   range.oninput=()=>seek(range.valueAsNumber);
-  range.onpointerdown=pause;
+  // Dragging the track itself also scrolls the view.
   let drag;
   canvas.onpointerdown=event=>{
     if(!event.isPrimary || event.button!==0) return;
-    pause();
     canvas.setPointerCapture(event.pointerId);
     drag={x:event.clientX,at:distance};
   };
@@ -3200,13 +3161,11 @@ const TrackPreview=(()=>{
     seek(drag.at+(drag.x-event.clientX)/pixelsPerMetre);
   };
   canvas.onlostpointercapture=()=>{drag=null;};
-  panel.onclose=pause;
   new ResizeObserver(resize).observe(canvas);
   return {
     open(build) {
       rover=build;
       distance=0;
-      pause();
       panel.showModal();
       resize();
     }
@@ -3353,50 +3312,18 @@ const { chips, batteries, tires, boosters, floats, step, cost, budget, buildCost
 const get = id => document.getElementById(id);
 const canvas = get("track");
 const game = get("game");
-const saveKey="rover-run.progress.v2";
-const previousKey="rover-run.progress.v1";
+const build={...RoverSim.starter};
 const outcomes={
-  finish:"Cleared",battery:"No power",grip:"No grip",curtain:"Curtain",
-  crate:"Crushed",late:"Clipped",sunk:"Sank"
+  finish:"Cleared",battery:"No power",grip:"No grip",
+  crate:"Crushed",late:"Clipped",sunk:"Sank",curtain:"False stop"
 };
-function loadProgress() {
-  try {
-    const data=JSON.parse(localStorage.getItem(saveKey)??localStorage.getItem(previousKey));
-    if(!data) return null;
-    // Import previous designs and records that qualify under the new limit.
-    const validBuild=b=>b && b.chip!=="empty" && Object.entries(RoverSim.slots)
-      .every(([field,options])=>Object.hasOwn(options,b[field])) && cost(b)<=budget;
-    const validRun=r=>
-      r && validBuild(r.build) && Number.isFinite(r.distance) && r.distance>0 &&
-      r.distance<=RoverSim.course.finish && Number.isFinite(r.charge) && Number.isSafeInteger(r.tick);
-    // Import the first clear from older saves without inventing an attempt count.
-    const runs=[data.firstClear,data.best,...Object.values(data.records??{})].filter(validRun);
-    const firstClear=runs.find(r=>r.distance===RoverSim.course.finish)??null;
-    const best=runs.sort((a,b)=>b.distance-a.distance)[0];
-    const current=data.build??data.garage?.build;
-    const chosen=validBuild(current)?current:best?.build;
-    const attempts=Number.isSafeInteger(data.attempts) && data.attempts>0?data.attempts:0;
-    const recent=Array.isArray(data.recent)?data.recent.slice(-2).filter(r=>
-      validRun(r) && Object.hasOwn(outcomes,r.code) && r.tick>0 &&
-      r.charge>=0 && r.charge<=batteries[r.build.battery].charge):[];
-    return chosen?{build:{...chosen},best,attempts,firstClear,recent}:null;
-  } catch { return null; }
-}
-
-const savedGame=loadProgress();
-const build=savedGame?.build??{...RoverSim.starter};
-function saveProgress() {
-  // Offline previews may block storage. In that case the current session still works.
-  try { localStorage.setItem(saveKey,JSON.stringify({build,best,attempts,firstClear,recent})); } catch {}
-}
-
 function points(amount) {
   return amount+(amount===1?" pt":" pts");
 }
 
 const parts = {
   chip: {
-    slot:"Chip", title:"On-device AI", prompt:"Pick a chip to recognize obstacles.",
+    slot:"Chip", title:"On-device AI",
     data:chips,
     items:{
       empty:{name:"Empty socket",short:"Empty"},
@@ -3406,7 +3333,7 @@ const parts = {
     }
   },
   battery: {
-    slot:"Battery", title:"Battery packs", prompt:"More capacity keeps your chip running longer.",
+    slot:"Battery", title:"Battery packs",
     data:batteries,
     items:{
       standard:{name:"Standard",short:"Stock",plus:"Included with rover",minus:"Shortest range"},
@@ -3415,7 +3342,7 @@ const parts = {
     }
   },
   tires: {
-    slot:"Wheels", title:"Wheel sets", prompt:"Climb the slope or launch over it.",
+    slot:"Wheels", title:"Wheel sets",
     data:tires,
     items:{
       standard:{name:"Standard tires",short:"Stock",plus:"Fast rocket climb",minus:"Need uphill thrust"},
@@ -3424,7 +3351,7 @@ const parts = {
     }
   },
   booster: {
-    slot:"Rockets", title:"Rocket boosters", prompt:"Rockets help stock tires climb and dodge at X.",
+    slot:"Rockets", title:"Rocket boosters",
     data:boosters,
     items:{
       none:{name:"No booster",short:"None",plus:"Saves power",minus:"Cannot dodge crates"},
@@ -3433,7 +3360,7 @@ const parts = {
     }
   },
   float: {
-    slot:"Float", title:"Water crossing", prompt:"No float? Springs + twin rockets jump water.",
+    slot:"Float", title:"Water crossing",
     data:floats,
     items:{
       none:{name:"No float",short:"None",plus:"Fastest with a jump",minus:"Sinks without one"},
@@ -3447,10 +3374,10 @@ let view="title";
 let activeSlot="chip";
 let opening=true;
 let run=null;
-let best=savedGame?.best??null;
-let attempts=savedGame?.attempts??0;
-let firstClear=savedGame?.firstClear??null;
-const recent=savedGame?.recent??[];
+let best=null;
+let attempts=0;
+let firstClear=null;
+const recent=[];
 let playback=1;
 let accumulator=0;
 let lastTime=0;
@@ -3459,6 +3386,8 @@ let available=0;
 let needsPaint=true;
 const lowMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
 let lesson=0;
+// Step 4 is the short welcome shown on first entry; steps 1-3 are the full tour on the help button.
+const WELCOME=4;
 let lastPortrait=0;
 const powerSegments=12;
 
@@ -3481,22 +3410,23 @@ function guideText() {
     null,
     ["Scanner",build.chip==="empty"?"Pick any chip. It scans for doors right on the rover.":"Compare the green bars for speed, energy efficiency and accuracy."],
     ["Build budget",hints[activeSlot]],
-    ["Test run","Hit Run to test your build. Tap the speed button during a run to fast-forward."]
+    ["Test run","Hit Run to test your build. Tap the speed button during a run to fast-forward."],
+    ["Workshop","Welcome to the workshop! Add parts to your rover here. Each part costs points, and you have "+budget+" to spend."]
   ];
   const [title,body]=lessons[lesson];
   get("lesson").textContent=title;
   get("instruction").textContent=body;
-  get("step-count").textContent=lesson+" / 3";
+  get("step-count").textContent=lesson===WELCOME?"":lesson+" / 3";
   get("next-step").hidden=lesson===1 && build.chip==="empty";
-  get("next-step").textContent=lesson===3?"Got it":"Next";
-  get("skip-tour").hidden=lesson===3;
+  get("next-step").textContent=lesson>=3?"Got it":"Next";
+  get("skip-tour").hidden=lesson>=3;
 }
 
 function setLesson(stepNumber,slot) {
   lesson=stepNumber;
   if(lesson) {
     game.dataset.guide=lesson;
-    activeSlot=slot || [null,"chip","tires",activeSlot][lesson];
+    activeSlot=slot || [null,"chip","tires",activeSlot,"chip"][lesson];
     guideText();
     drawPip(performance.now());
   } else {
@@ -3505,13 +3435,13 @@ function setLesson(stepNumber,slot) {
   get("guide").hidden=!lesson;
   get("help").hidden=!!lesson || view!=="workshop";
   updateWorkshop();
-  const focus=lesson===3?get("run"):get("slots").querySelector('[aria-pressed="true"]');
+  const focus=lesson===3?get("run"):lesson===WELCOME?get("next-step"):get("slots").querySelector('[aria-pressed="true"]');
   focus.focus({preventScroll:true});
   sizeTrack();
 }
 
 function nextLesson() {
-  setLesson(lesson===3?0:lesson+1);
+  setLesson(lesson>=3?0:lesson+1);
 }
 
 function element(tag,className="",label="") {
@@ -3546,13 +3476,12 @@ function fit(key) {
     message(points(over)+" over budget. Swap out a pricier part.",true);
     return;
   }
-  saveProgress();
   if(lesson && lesson<3) {
     nextLesson();
     return;
   }
+  if(lesson===WELCOME) setLesson(0);
   updateWorkshop();
-  if(activeSlot==="chip" && key==="core") message("Halden H2 Vision spots curtains in one scan.");
 }
 
 const chipLabels=["Processor","Speed","Efficiency","Accuracy","Cost"];
@@ -3649,7 +3578,7 @@ function updateWorkshop() {
   meter(get("budget-bar"),used,budget);
   get("part-title").textContent=group.title;
   get("choices").dataset.field=activeSlot;
-  message(group.prompt);
+  message("");
   for(const tab of get("slots").children) {
     const field=tab.dataset.slot;
     const key=build[field];
@@ -3687,10 +3616,6 @@ function switchView(next) {
   game.dataset.view=view;
   const building=view==="workshop";
   const driving=view==="run";
-  if(view==="title") {
-    get("start-label").textContent=build.chip==="empty"?"Start run":"Continue";
-    get("new-game").hidden=build.chip==="empty";
-  }
   get("title-screen").hidden=view!=="title";
   get("console").hidden=get("workshop").hidden=!building;
   get("help").hidden=!building || !!lesson;
@@ -3706,35 +3631,37 @@ function switchView(next) {
 
 function finishRun() {
   const cleared=run.result.code==="finish";
-  const entry={distance:run.distance,build:{...run.build},charge:run.charge,tick:run.tick};
+  const entry={distance:run.distance,build:{...run.build},charge:run.charge,tick:run.tick,falseStops:run.falseStops};
   if(!opening) {
     recent.push({...entry,code:run.result.code});
     if(recent.length>2) recent.shift();
     if(!best || entry.distance>best.distance) best=entry;
     if(cleared && !firstClear) firstClear=entry;
-    saveProgress();
   }
 
   const result=get("result");
   result.dataset.outcome=opening?"intro":cleared?"win":"failure";
   const target=RoverShare.target;
-  let report="Pip  /  "+reportDistance(entry);
+  // The opening crash is scripted, so Pip speaks without a distance.
+  let report=opening?"Pip":"Pip  /  "+reportDistance(entry);
   let detail=run.result.detail;
   if(opening) {
     detail="Your rover missed the door. Fit a chip to scan for obstacles on board.";
   } else if(cleared) {
-    const verdict=!target || !attempts?"Finish line":attempts<target?"Challenge won!":
+    const verdict=!target?"Finish line":attempts<target?"Challenge won!":
       attempts===target?"Score matched!":"Target missed";
     report=verdict+"  /  "+reportDistance(entry);
-    detail=attempts===1?"You made it on your first try!":attempts?
-      "First finish in "+attempts+" attempts.":"You made it on one charge!";
+    detail=attempts===1?"You made it on your first try!":"First finish in "+attempts+" attempts.";
     get("chip-name").textContent=parts.chip.items[entry.build.chip].name;
     Factory.icon(get("win-chip"),"chip",entry.build.chip,true);
     get("win-charge").textContent=batteryPercent(entry)+"%";
     get("win-cost").textContent=cost(entry.build)+" / "+budget+" pts";
   } else {
     if(best.distance>entry.distance) report=reportDistance(entry)+"  /  Best "+reportDistance(best);
-    if(run.result.code==="battery" && entry.build.battery==="max") {
+    // Tie a dead battery back to the chip when a false alarm cost power on the way.
+    if(run.result.code==="battery" && run.falseStops) {
+      detail="Your chip braked for a door that wasn’t there, and restarting drained the battery. Try a more accurate chip.";
+    } else if(run.result.code==="battery" && entry.build.battery==="max") {
       detail=entry.build.booster==="twin"?
         "The max pack ran dry. Twin rockets use extra power on the hill. Try a single rocket.":
         "The max pack ran dry. Try a more efficient chip or cross the water faster.";
@@ -3746,7 +3673,6 @@ function finishRun() {
   get("win-stats").hidden=get("share-score").hidden=!cleared;
   get("edit").textContent=opening?"Open workshop":cleared?"Play again":"Modify rover";
   get("edit").classList.toggle("primary",!cleared);
-  get("skip-intro").hidden=!opening;
   get("recent").hidden=opening || recent.length<2;
   switchView("result");
   drawPip(performance.now());
@@ -3789,6 +3715,7 @@ function compareRuns(showParts=false) {
     row("Distance",reportDistance);
     row("Run time",r=>(r.tick*step).toFixed(2)+" s");
     row("Charge left",r=>batteryPercent(r)+"%");
+    row("False alarms",r=>String(r.falseStops));
   }
   row("Build cost",r=>points(cost(r.build)));
   if(!showParts) row("Result",r=>outcomes[r.code]);
@@ -3797,19 +3724,16 @@ function compareRuns(showParts=false) {
 
 function launch() {
   if(build.chip==="empty") {
-    if(lesson) setLesson(1);
-    else { activeSlot="chip"; updateWorkshop(); }
+    if(lesson && lesson<3) setLesson(1);
+    else { if(lesson) setLesson(0); activeSlot="chip"; updateWorkshop(); }
     message("Fit a processor before running.",true);
     get("choices").querySelector('.part[aria-disabled="false"]:not([hidden])')?.focus({preventScroll:true});
     return;
   }
   if(lesson) setLesson(0);
   // Count a valid launch even if the player returns to the workshop mid-run.
-  // The scripted opening crash uses firstRun() and never passes through here.
-  if(!firstClear) {
-    attempts++;
-    saveProgress();
-  }
+  // The scripted crash is part of the introduction and costs no attempt.
+  if(!firstClear) attempts++;
   accumulator=0;
   lastTime=performance.now();
   run=createRun(build);
@@ -3824,7 +3748,7 @@ function launch() {
 function enterWorkshop(tour=false) {
   opening=false;
   toWorkshop();
-  if(tour) setLesson(1);
+  if(tour) setLesson(WELCOME);
 }
 
 function toWorkshop() {
@@ -3851,27 +3775,7 @@ get("speed").onclick=()=>{
   updateSpeed();
 };
 get("run").onclick=launch;
-function firstRun() {
-  opening=true;
-  run=createRun(RoverSim.bare);
-  lastTime=performance.now();
-  accumulator=0;
-  switchView("run");
-  updateHud();
-}
-get("start").onclick=()=>build.chip==="empty"?firstRun():enterWorkshop();
-get("preview-track").onclick=()=>TrackPreview.open(build);
-get("recent").onclick=()=>{
-  compareRuns();
-  get("history-dialog").showModal();
-};
-get("share-score").onclick=()=>{
-  RoverShare.open(firstClear,attempts || null,batteryPercent(firstClear));
-};
-get("new-game").onclick=()=>get("reset-game").showModal();
-get("reset-game").onclose=()=>{
-  if(get("reset-game").returnValue!=="reset") return;
-  try { localStorage.removeItem(saveKey); localStorage.removeItem(previousKey); } catch {}
+function startGame() {
   Object.assign(build,RoverSim.starter);
   best=null;
   attempts=0;
@@ -3880,16 +3784,26 @@ get("reset-game").onclose=()=>{
   activeSlot="chip";
   playback=1;
   updateSpeed();
-  firstRun();
+  opening=true;
+  run=createRun(RoverSim.bare);
+  lastTime=performance.now();
+  accumulator=0;
+  switchView("run");
+  updateHud();
+}
+get("start").onclick=startGame;
+get("preview-track").onclick=()=>TrackPreview.open(build);
+get("recent").onclick=()=>{
+  compareRuns();
+  get("history-dialog").showModal();
+};
+get("share-score").onclick=()=>{
+  RoverShare.open(firstClear,attempts,batteryPercent(firstClear));
 };
 get("edit").onclick=()=>{
-  if(run.result.code!=="finish") return enterWorkshop(opening);
-  // Let players choose between refining the winning build and a fresh score.
-  run=null;
-  switchView("title");
-  get("start").focus({preventScroll:true});
+  if(run.result.code==="finish") startGame();
+  else enterWorkshop(opening);
 };
-get("skip-intro").onclick=()=>enterWorkshop();
 get("next-step").onclick=nextLesson;
 get("help").onclick=()=>setLesson(1);
 get("skip-tour").onclick=()=>setLesson(0);
@@ -3929,7 +3843,10 @@ function updateScanner() {
   if(readout.hidden) return;
   const chip=parts.chip.items[run.build.chip].short;
   const count=run.scan.passes;
-  const phase=scan?"Scan "+scan.pass+(count>1?" of "+count:""):count+(count===1?" scan":" scans");
+  let phase=scan?"Scan "+scan.pass+(count>1?" of "+count:""):count+(count===1?" scan":" scans");
+  // Show the wrong first read while the rover brakes for a door that is not there.
+  if(run.scan.misread && scan) phase="Door? Braking";
+  else if(run.scan.misread) phase="Curtain, not a door";
   const label=chip+" · "+phase;
   readout.classList.toggle("confirmed",!!confirmed);
   if(get("scan-text").textContent!==label) get("scan-text").textContent=label;
@@ -3954,6 +3871,23 @@ function updateHud() {
     get("charge").textContent=charge;
     meter(get("powerBar"),Math.ceil(percent*powerSegments/100));
   }
+}
+
+// Draw the tab icon from the same Halden H the game uses, so the offline
+// single-file build needs no separate image.
+function setFavicon() {
+  const art=document.createElement("canvas");
+  Factory.brandIcon(art);
+  const icon=document.createElement("canvas");
+  icon.width=icon.height=40;
+  const g=icon.getContext("2d");
+  g.imageSmoothingEnabled=false;
+  g.drawImage(art,0,2,art.width*2,art.height*2);
+  const link=document.createElement("link");
+  link.rel="icon";
+  link.type="image/png";
+  link.href=icon.toDataURL("image/png");
+  document.head.append(link);
 }
 
 function frame(now) {
@@ -4005,8 +3939,10 @@ setupWorkshop();
 updateSpeed();
 Factory.progressIcons(get("marker"),get("finish-marker"));
 for(const badge of document.querySelectorAll(".brand canvas")) Factory.brandIcon(badge);
+setFavicon();
 Intro.avatar(get("help").querySelector("canvas"),0);
 Intro.logo(get("wordmark"));
+Intro.logo(get("workshop-wordmark"));
 new ResizeObserver(sizeTrack).observe(canvas);
 switchView("title");
 document.addEventListener("visibilitychange",()=>{ lastTime=performance.now(); });

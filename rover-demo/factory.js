@@ -713,26 +713,6 @@ const Factory = (() => {
     ctx=prior;
   }
 
-  // Keep ordinary checkpoints distinct from the chequered goal.
-  const pinColors={checkpoint:"#68ffdc",best:"#d3abff"};
-  function pin(x,y,kind) {
-    const color=pinColors[kind];
-    cut(x-8,y-8,17,16,4,ink);
-    cut(x-6,y-6,13,12,3,color);
-    box(x-3,y-6,7,1,"#fffce5");
-    for(let i=0;i<6;i++) {
-      box(x-5+i,y+7+i,11-2*i,1,ink);
-      if(i<4) box(x-3+i,y+6+i,7-2*i,1,color);
-    }
-    if(kind==="best") {
-      box(x-1,y-4,3,8,ink);
-      box(x-4,y-1,9,2,ink);
-      box(x-2,y-2,5,4,ink);
-    } else {
-      cut(x-3,y-3,7,6,2,ink);
-    }
-  }
-
   function progressIcons(marker,goal) {
     const previous=ctx;
     ctx=marker.getContext("2d");
@@ -801,7 +781,7 @@ const Factory = (() => {
   function stripCurtain(left,top,pitch,unit,center,scale,terrain,state,front) {
     const width=5*pitch;
     if(left>ctx.canvas.width+12 || left+width+90<0) return;
-    const signal=state.curtainRecognized?"#55ff9d":state.result?.code==="curtain"?"#ff5542":"#ffbd44";
+    const signal=state.curtainRecognized?"#55ff9d":state.result?.code==="curtain"||state.scan?.misread?"#ff5542":"#ffbd44";
     const mid=left+snap(width/2);
     if(!front) {
       for(const x of [left+1,left+width-4]) {
@@ -850,15 +830,6 @@ const Factory = (() => {
     light(mid,top-6,18,signal+"68");
   }
 
-  function courseMarker(x,y,kind,clearance) {
-    if(x<-10 || x>ctx.canvas.width+10) return;
-    const color=pinColors[kind];
-    light(x,y,13,color+"70");
-    cut(x-7,y-2,15,5,2,ink);
-    box(x-5,y-1,11,2,color);
-    pin(x,y-12-clearance,kind);
-  }
-
   // Composite once at native resolution so wheel edges and socket pins stay sharp.
   const sprite=surface(146,102,()=>{});
   const spriteContext=sprite.getContext("2d");
@@ -899,7 +870,39 @@ const Factory = (() => {
   const crashMs=800;
   const slipMs=1500;
   const isCrash=code=>code==="empty";
-  const settleTime=code=>({empty:crashMs,grip:slipMs,crate:950,late:950,sunk:1150,finish:1200})[code]??0;
+  const settleTime=code=>({empty:crashMs,grip:slipMs,battery:850,crate:950,late:950,sunk:1150,finish:1200})[code]??0;
+
+  function batteryShock(pack,age) {
+    if(age>=750) return;
+    ctx.save();
+    ctx.translate(-16,pack==="standard"?-82:-86);
+    const terminal=packWidth(pack)/2-3;
+    const frame=Math.floor(age/65);
+    ctx.globalAlpha=1-clamp((age-350)/400);
+    light(0,0,34,"#4edaffac");
+    for(const side of [-1,1]) {
+      const x=side*terminal;
+      if(age<450) {
+        const bend=side*(frame%3-1)*4;
+        const points=[[x,0],[x+side*9+bend,-14],[x+side*2,-12],[x+side*15-bend,-26-frame%2*6]];
+        for(const [width,color] of [[5,"#154698"],[3,"#41faff"],[1,"#ffffff"]]) {
+          const d=(width-1)/2;
+          for(let i=1;i<points.length;i++) {
+            const [a,b]=points[i-1], [c,e]=points[i];
+            line(a-d,b-d,c-d,e-d,width,color);
+          }
+        }
+      }
+      for(let i=0;i<5;i++) {
+        const t=(age-i*52)/540;
+        if(t<0 || t>1) continue;
+        const dx=side*(i*14-22),dy=32+i%3*23;
+        const prev=Math.max(0,t-.08);
+        line(x+dx*prev,70*prev*prev-dy*prev,x+dx*t,70*t*t-dy*t,2,i%2?"#fff9bc":"#ffb62b");
+      }
+    }
+    ctx.restore();
+  }
   const clamp=t=>Math.max(0,Math.min(1,t));
 
   function puff(x,y,r,opacity,soot) {
@@ -1162,7 +1165,7 @@ const Factory = (() => {
     const previous=ctx;
     ctx=canvas.getContext("2d");
     ctx.imageSmoothingEnabled=false;
-    const {gate,crest,finish,curtain,drop,water,bank}=RoverSim.course;
+    const {gate,finish,curtain,drop,water,bank}=RoverSim.course;
     const width=canvas.width;
     const unit=Math.min(12,width/35);
     const lead=Math.min(width*.24,gate*unit*.7);
@@ -1183,7 +1186,6 @@ const Factory = (() => {
       ctx.restore();
     }
     if(pos(gate)>-40 && pos(gate)<width+12) door(pos(gate),0,0);
-    courseMarker(pos(crest),snap(terrain(pos(crest))),"checkpoint",7);
     for(const front of [false,true]) {
       stripCurtain(pos(curtain),road-114,8,unit,-200,.75,terrain,scene,front);
     }
@@ -1255,7 +1257,7 @@ const Factory = (() => {
   }
 
   function drawRun(width,state,time,available,reduced) {
-    const {gate,crest,finish,curtain,drop,water,bank}=RoverSim.course;
+    const {gate,finish,curtain,drop,water,bank}=RoverSim.course;
     const at=state.distance;
     const opening=!state.build.battery;
     const unit=opening?Math.min(13,available/32):Math.min(11,Math.max(6,available/32));
@@ -1297,12 +1299,13 @@ const Factory = (() => {
     const pitch=Math.max(5,snap(scale*11));
     const curtainWidth=pitch*5;
     stripCurtain(curtainX,curtainTop,pitch,unit,center,scale,terrain,state,false);
-    courseMarker(pos(crest),ground(crest),"checkpoint",7);
     const finishX=pos(finish)+nose;
     finishGate(finishX,available,cleared);
     const crate=dropZone(pos(drop),state,scale,age);
     const spin=at*1.42+(slip?.spin??0)+coast/(16*scale);
-    const braking=state.gateOpen && state.build.chip!=="pro" && at<gate+2;
+    // The rover also brakes when its chip misreads the curtain as a door.
+    const braking=(state.gateOpen && state.build.chip!=="pro" && at<gate+2) ||
+      (!!state.brake && !state.curtainRecognized && !code);
     const impact=isCrash(code);
     const kick=impact ? Math.sin(Math.PI*clamp(age/340)) : 0;
     const pose=wheelPose(center+shift+coast,scale,terrain);
@@ -1345,6 +1348,8 @@ const Factory = (() => {
     }
     ctx.save();
     ctx.translate(snap(pose.x-kick*10*scale),snap(pose.y-1));
+    const shock=code==="battery" && !reduced && age<750;
+    if(shock) ctx.translate(snap(3*scale*Math.sin(age/18)*(1-clamp(age/470))),0);
     ctx.rotate(pose.slope);
     const pivot=(impact ? 33 : -24)*scale;
     ctx.translate(pivot,0);
@@ -1358,6 +1363,7 @@ const Factory = (() => {
     ctx.scale(scale,scale);
     const charge=opening ? 0 : state.charge/RoverSim.batteries[state.build.battery].charge;
     drawRover(state.build,charge,time,spin,null,inflate);
+    if(shock) batteryShock(state.build.battery,age);
     if(scan) {
       const pulse=reduced?0:Math.sin(Math.PI*scan.phase);
       const pack=packWidth(state.build.battery);
