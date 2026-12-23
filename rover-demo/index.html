@@ -13,7 +13,7 @@
   <script src="game.js" defer></script>
 </head>
 <body>
-<main id="game" data-view="title" data-opening>
+<main id="game" data-view="title">
   <section id="course" aria-label="Factory test track">
     <canvas id="track" aria-label="Autonomous rover on the factory test track"></canvas>
     <section id="title-screen" aria-label="Halden Microsystems’s Rover Run">
@@ -24,15 +24,13 @@
       </div>
       <div id="title-actions">
         <button class="primary" id="start"><i></i><span id="start-label">Start run</span></button>
-        <button id="quick-build">Skip to workshop <span aria-hidden="true">››</span></button>
         <button id="new-game" hidden>New game</button>
       </div>
     </section>
     <header>
-      <div class="brand"><canvas aria-hidden="true"></canvas><strong>Halden</strong> Microsystems’s</div>
+      <div class="brand"><canvas aria-hidden="true"></canvas><strong>Halden</strong> Microsystems</div>
       <h1 aria-label="Halden Microsystems’s Rover Run">Rover Run</h1>
     </header>
-    <div id="callout" aria-hidden="true" hidden>Empty socket</div>
     <div id="progress" role="progressbar" aria-label="Course completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
       <span id="percent">0%</span>
       <div class="track-line">
@@ -40,29 +38,27 @@
         <canvas id="marker" width="21" height="13" aria-hidden="true"></canvas>
         <canvas id="finish-marker" width="17" height="21" aria-hidden="true"></canvas>
       </div>
+      <span id="distance"></span>
     </div>
     <div id="hud" hidden>
-      <span id="distance"></span>
-      <span id="charge"></span>
-      <span id="powerBar" class="bars"></span>
+      <span id="powerBar" class="bars" aria-hidden="true"></span>
+      <span id="charge" aria-label="Battery remaining"></span>
     </div>
-    <div id="record" hidden></div>
-    <button class="track-action" id="share-best" aria-haspopup="dialog" hidden>Share score</button>
     <button class="track-action" id="preview-track" aria-haspopup="dialog" hidden>
       <svg aria-hidden="true" viewBox="0 0 17 13" fill="currentColor"><path d="M0 4h2V2h3V0h7v2h3v2h2v5h-2v2h-3v2H5v-2H2V9H0zm2 1v3h2v2h9V8h2V5h-2V3H4v2z" fill-rule="evenodd"/><path d="M6 4h5v5H6z"/></svg>
       Preview track
     </button>
-    <div id="status" hidden></div>
     <div id="scan-readout" hidden>
       <canvas id="scan-chip" width="40" height="40" aria-hidden="true"></canvas>
       <div><span>On-device AI</span><strong id="scan-text"></strong></div>
     </div>
-    <button id="speed" hidden><span id="rate">1×</span></button>
-    <button id="abort" hidden>Workshop</button>
-    <div id="workshop-tools">
-      <button id="recent" hidden aria-haspopup="dialog" aria-label="Compare last two runs">Compare runs</button>
-      <button id="help" hidden aria-label="Replay Pip's workshop tour"><canvas width="52" height="48" aria-hidden="true"></canvas>Help</button>
+    <div id="drive-controls" hidden>
+      <button id="abort">Workshop</button>
+      <button id="speed"><span id="rate">1×</span></button>
     </div>
+    <button id="help" title="Replay Pip’s workshop tour" aria-label="Replay Pip's workshop tour" hidden>
+      <canvas width="52" height="48" aria-hidden="true"></canvas>
+    </button>
     <section id="guide" hidden aria-label="Workshop tour">
       <canvas id="pip" width="52" height="48" aria-hidden="true"></canvas>
       <div class="guide-copy" aria-live="polite" aria-atomic="true">
@@ -93,48 +89,46 @@
         <button id="run" class="primary" aria-label="Run rover"><i></i> Run</button>
       </div>
     </section>
-    <section id="result" hidden aria-label="Run report">
-      <div class="heading"><h2 id="report"></h2><span id="best"></span></div>
-      <div id="scoreline"><strong id="score"></strong><span id="run-time"></span></div>
-      <h2 id="result-title" tabindex="-1"></h2>
-      <p id="result-detail"></p>
-      <section id="records" hidden aria-label="Personal bests for completed runs">
-        <button data-record="fastest">Best time<strong id="fastest"></strong></button>
-        <button data-record="cheapest">Lowest cost<strong id="cheapest"></strong></button>
-        <button data-record="reserve">Best charge<strong id="reserve"></strong></button>
-      </section>
-      <div id="compare-slot" hidden>
-        <table id="comparison" aria-label="Last two completed runs">
-          <thead><tr>
-            <th scope="col"><button id="compare-mode" aria-controls="compare-rows">Parts</button></th>
-            <th scope="col">Previous</th>
-            <th scope="col" id="compare-latest">This run</th>
-          </tr></thead>
-          <tbody id="compare-rows"></tbody>
-        </table>
-      </div>
-      <div id="loadout"></div>
-      <div id="run-stats"></div>
-      <div class="bottom">
-        <button id="finish">Finish</button>
-        <button id="share-score" aria-haspopup="dialog" hidden>Share score</button>
-        <button class="primary" id="edit">Try again</button>
-      </div>
-    </section>
-    <section id="telemetry" hidden aria-label="Live run">
-      <div class="heading"><h2>Test track</h2><span id="track-total"></span></div>
-      <div id="live-parts"></div>
-      <button id="return">Back to workshop</button>
-    </section>
   </aside>
+  <section id="result" hidden aria-labelledby="result-title" aria-describedby="result-detail">
+    <div class="stripes"></div>
+    <div class="result-heading">
+      <canvas id="result-pip" width="52" height="48" aria-hidden="true"></canvas>
+      <div>
+        <span id="report"></span>
+        <h2 id="result-title" tabindex="-1"></h2>
+      </div>
+    </div>
+    <p id="result-detail"></p>
+    <dl id="win-stats" hidden>
+      <div><dt>Processor</dt><dd><canvas id="win-chip" aria-hidden="true"></canvas><span id="chip-name"></span></dd></div>
+      <div><dt>Battery left</dt><dd id="win-charge"></dd></div>
+      <div><dt>Build cost</dt><dd id="win-cost"></dd></div>
+    </dl>
+    <button id="share-score" class="primary" aria-haspopup="dialog" hidden>Challenge a friend</button>
+    <div id="result-actions">
+      <button id="edit" class="primary">Modify rover</button>
+      <button id="recent" aria-haspopup="dialog" hidden>Compare runs</button>
+      <button id="skip-intro" hidden>Skip tour</button>
+    </div>
+  </section>
   <dialog class="tool-panel" id="history-dialog" aria-labelledby="history-title">
     <div class="stripes"></div>
     <div class="tool-heading">
       <h2 id="history-title">Last two runs</h2>
       <form method="dialog"><button aria-label="Close comparison" autofocus>×</button></form>
     </div>
-    <div id="history-table"></div>
-    <form method="dialog"><button class="primary">Back to workshop</button></form>
+    <div id="history-table">
+      <table id="comparison" aria-label="Last two completed runs">
+        <thead><tr>
+          <th scope="col"><button id="compare-mode" aria-controls="compare-rows">Parts</button></th>
+          <th scope="col">Previous</th>
+          <th scope="col">This run</th>
+        </tr></thead>
+        <tbody id="compare-rows"></tbody>
+      </table>
+    </div>
+    <form method="dialog"><button class="primary">Back to results</button></form>
   </dialog>
   <dialog class="tool-panel" id="preview-dialog" aria-labelledby="preview-title">
     <div class="stripes"></div>
@@ -172,19 +166,9 @@
     </div>
     <p id="share-status" role="status"></p>
   </dialog>
-  <dialog id="collision" aria-labelledby="collision-title" aria-describedby="collision-text">
-    <div class="stripes"></div>
-    <div class="alert-heading">
-      <canvas id="pip-intro" width="52" height="48" aria-hidden="true"></canvas>
-      <div><span>Pip / Workshop mechanic</span><h2 id="collision-title">No chip installed</h2></div>
-    </div>
-    <p id="collision-text">Ouch! Your rover needs a processor to spot the door. Pick a chip and test your design.</p>
-    <button id="choose-chip" class="primary" autofocus><i></i>Open workshop</button>
-    <button id="skip-intro">Skip tour</button>
-  </dialog>
   <dialog id="reset-game" aria-labelledby="reset-title">
     <h2 id="reset-title">Start over?</h2>
-    <p>This resets your rover and clears your records on this device.</p>
+    <p>This resets your rover, attempts and run history on this device.</p>
     <form method="dialog">
       <button value="cancel" autofocus>Keep progress</button>
       <button value="reset">Start over</button>

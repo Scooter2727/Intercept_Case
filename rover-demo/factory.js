@@ -1300,9 +1300,6 @@ const Factory = (() => {
     courseMarker(pos(crest),ground(crest),"checkpoint",7);
     const finishX=pos(finish)+nose;
     finishGate(finishX,available,cleared);
-    if(state.previousBest && state.previousBest!==finish && Math.abs(at-state.previousBest)>5) {
-      courseMarker(pos(state.previousBest),ground(state.previousBest),"best",18);
-    }
     const crate=dropZone(pos(drop),state,scale,age);
     const spin=at*1.42+(slip?.spin??0)+coast/(16*scale);
     const braking=state.gateOpen && state.build.chip!=="pro" && at<gate+2;
